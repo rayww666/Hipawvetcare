@@ -1,0 +1,14 @@
+# Maven
+target/
+
+# NetBeans private configuration
+nbproject/private/
+
+# Compiled Java files
+*.class
+
+# IDE files
+.idea/
+
+# Environment and secret files
+.env
