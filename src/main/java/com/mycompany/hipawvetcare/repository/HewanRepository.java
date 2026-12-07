@@ -1,0 +1,65 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.mycompany.hipawvetcare.repository;
+
+import com.mycompany.hipawvetcare.config.DatabaseConnection;
+import com.mycompany.hipawvetcare.model.Hewan;
+import java.util.List;
+import java.util.ArrayList;
+import java.sql.*;
+
+/**
+ *
+ * @author Ray Wishnu
+ */
+public class HewanRepository implements IHewanRepository {
+
+    @Override
+    public boolean addHewan(Hewan hewan) throws SQLException {
+        String sql = "INSERT INTO animals (nama, jenis, ras, umur, idUser) VALUES (?, ?, ?, ?, ?)";
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, hewan.getNama());
+            stmt.setString(2, hewan.getJenis());
+            stmt.setString(3, hewan.getRas());
+            stmt.setInt(4, hewan.getUmur());
+            stmt.setInt(5, hewan.getIdUser());
+
+            int rowInserted = stmt.executeUpdate();
+
+            return rowInserted > 0;
+        }
+    }
+
+    @Override
+    public List<Hewan> getHewanByUserId(int idUser) throws SQLException {
+        String sql = "SELECT * FROM animals WHERE idUser = ?";
+
+        List<Hewan> hewanList = new ArrayList<>();
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, idUser);
+
+            try (ResultSet rs = stmt.executeQuery();) {
+
+                while (rs.next()) {
+                    Hewan hewan = new Hewan(
+                            rs.getInt("idHewan"),
+                            rs.getString("nama"),
+                            rs.getString("jenis"),
+                            rs.getString("ras"),
+                            rs.getInt("umur"),
+                            rs.getInt("idUser")
+                    );
+                    hewanList.add(hewan);
+                }
+            }
+        }
+
+        return hewanList;
+    }
+}

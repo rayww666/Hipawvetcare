@@ -5,25 +5,28 @@
 package com.mycompany.hipawvetcare.view;
 
 import com.mycompany.hipawvetcare.controller.AuthController;
+import com.mycompany.hipawvetcare.controller.HewanController;
 import com.mycompany.hipawvetcare.model.User;
 import javax.swing.JOptionPane;
 import java.sql.*;
 
 /**
  *
- * @author attau
+ * @author Ray Wishnu
  */
 public class LoginFrame extends javax.swing.JFrame {
 
     private final AuthController authController;
-
+    private final HewanController hewanController;
     /**
      * Creates new form LoginFrame
      *
      * @param authController
+     * @param hewanController
      */
-    public LoginFrame(AuthController authController) {
+    public LoginFrame(AuthController authController, HewanController hewanController) {
         this.authController = authController;
+        this.hewanController = hewanController;
         initComponents();
         setLocationRelativeTo(null);
 
@@ -128,7 +131,7 @@ public class LoginFrame extends javax.swing.JFrame {
     private void btnRegistActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistActionPerformed
         // TODO add your handling code here:
 
-        RegisterFrame registerFrame = new RegisterFrame(authController);
+        RegisterFrame registerFrame = new RegisterFrame(authController, hewanController);
         registerFrame.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btnRegistActionPerformed
@@ -163,6 +166,18 @@ public class LoginFrame extends javax.swing.JFrame {
                         "Login Successful",
                         JOptionPane.INFORMATION_MESSAGE
                 );
+
+                switch (user.getRole()) {
+                    case CUSTOMER -> {
+                        CustomerFrame customerFrame = new CustomerFrame(authController, hewanController, user);
+                        customerFrame.setVisible(true);
+                    }
+                    default ->
+                        throw new AssertionError();
+                }
+
+                this.dispose();
+
             }
 
         } catch (SQLException e) {
