@@ -10,12 +10,12 @@ package com.mycompany.hipawvetcare.model;
  */
 public class User {
 
-    private int idUser;
+    private final int idUser;
     private String name;
     private String username;
     private String email;
     private String password;
-    private Role role;
+    private final Role role;
 
     public User(int idUser, String name, String username, String email, String password, Role role) {
         this.idUser = idUser;

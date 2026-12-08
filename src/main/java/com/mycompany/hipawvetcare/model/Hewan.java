@@ -10,12 +10,12 @@ package com.mycompany.hipawvetcare.model;
  */
 public class Hewan {
 
-    private int idHewan;
+    private final int idHewan;
     private String nama;
     private String jenis;
     private String ras;
     private int umur;
-    private int idUser;
+    private final int idUser;
 
     public Hewan(int idHewan, String nama, String jenis, String ras, int umur, int idUser) {
         this.idHewan = idHewan;
