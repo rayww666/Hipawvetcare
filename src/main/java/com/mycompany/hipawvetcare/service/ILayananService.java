@@ -13,8 +13,10 @@ import java.util.List;
  * @author Ray Wishnu
  */
 public interface ILayananService {
-    
+
     boolean addLayanan(Layanan layanan) throws SQLException;
-    
+
     List<Layanan> getAllLayanan() throws SQLException;
+
+    Layanan findByNamaLayanan(String namaLayanan) throws SQLException;
 }

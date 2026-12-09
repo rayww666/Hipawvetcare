@@ -5,11 +5,10 @@
 package com.mycompany.hipawvetcare.view;
 
 import com.mycompany.hipawvetcare.controller.AuthController;
-import com.mycompany.hipawvetcare.controller.HewanController;
 import com.mycompany.hipawvetcare.model.User;
 import com.mycompany.hipawvetcare.model.Role;
 import javax.swing.JOptionPane;
-import java.sql.*;
+import java.sql.SQLException;
 
 /**
  *
@@ -18,17 +17,17 @@ import java.sql.*;
 public class RegisterFrame extends javax.swing.JFrame {
 
     private final AuthController authController;
-    private final HewanController hewanController;
+    private final LoginFrame loginFrame;
 
     /**
      * Creates new form RegisterFrame
      *
      * @param authController
-     * @param hewanController
+     * @param loginFrame
      */
-    public RegisterFrame(AuthController authController, HewanController hewanController) {
+    public RegisterFrame(AuthController authController, LoginFrame loginFrame) {
         this.authController = authController;
-        this.hewanController = hewanController;
+        this.loginFrame = loginFrame;
         initComponents();
         setLocationRelativeTo(null);
     }
@@ -185,7 +184,6 @@ public class RegisterFrame extends javax.swing.JFrame {
                         JOptionPane.INFORMATION_MESSAGE
                 );
 
-                LoginFrame loginFrame = new LoginFrame(authController, hewanController);
                 loginFrame.setVisible(true);
                 this.dispose();
             } else {

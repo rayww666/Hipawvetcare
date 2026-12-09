@@ -65,4 +65,9 @@ public class Hewan {
     public int getIdUser() {
         return idUser;
     }
+    
+    @Override
+    public String toString(){
+        return nama;
+    }
 }

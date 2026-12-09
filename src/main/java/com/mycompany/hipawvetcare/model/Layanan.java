@@ -41,4 +41,8 @@ public class Layanan {
     public void setHarga(BigDecimal harga) {
         this.harga = harga;
     }
+    
+    public String toString(){
+        return namaLayanan;
+    }
 }
