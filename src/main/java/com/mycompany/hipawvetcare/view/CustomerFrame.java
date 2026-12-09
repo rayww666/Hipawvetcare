@@ -6,6 +6,11 @@ package com.mycompany.hipawvetcare.view;
 
 import com.mycompany.hipawvetcare.controller.AuthController;
 import com.mycompany.hipawvetcare.controller.HewanController;
+import com.mycompany.hipawvetcare.controller.LayananController;
+import com.mycompany.hipawvetcare.controller.ReservasiController;
+import com.mycompany.hipawvetcare.model.StatusReservasi;
+import com.mycompany.hipawvetcare.model.Reservasi;
+import com.mycompany.hipawvetcare.model.Layanan;
 import com.mycompany.hipawvetcare.model.User;
 import com.mycompany.hipawvetcare.model.Hewan;
 import javax.swing.table.DefaultTableModel;
@@ -13,6 +18,11 @@ import javax.swing.JOptionPane;
 import java.sql.SQLException;
 import java.awt.CardLayout;
 import java.util.List;
+import java.util.Date;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 /**
  *
@@ -21,38 +31,54 @@ import java.util.List;
 public class CustomerFrame extends javax.swing.JFrame {
 
     private final AuthController authController;
+    private final HewanController hewanController;
+    private final LayananController layananController;
+    private final ReservasiController reservasiController;
     private final CardLayout cardLayout;
     private final User currentUser;
-    private final HewanController hewanController;
-    private final int idUser;
+
+    ;
 
     /**
      * Creates new form CustomerFrame
      *
      * @param authController
      * @param hewanController
+     * @param layananController
      * @param user
      */
-    public CustomerFrame(AuthController authController, HewanController hewanController, User user) {
+    public CustomerFrame(AuthController authController, HewanController hewanController,
+            LayananController layananController, ReservasiController reservasiController, User user) {
+
         this.authController = authController;
         this.hewanController = hewanController;
+        this.layananController = layananController;
+        this.reservasiController = reservasiController;
         this.currentUser = user;
-        this.idUser = user.getIdUser();
 
         initComponents();
 
         cardLayout = (CardLayout) ContentPanel.getLayout();
         cardLayout.show(ContentPanel, "home");
 
+        for (int hour = 0; hour < 24; hour++) {
+            cbTime.addItem(String.format("%02d:00", hour));
+
+            if (hour < 24) {
+                cbTime.addItem(String.format("%02d:30", hour));
+            }
+        }
+
         loadHewanTable();
+        loadHewanComboBox();
+        loadLayananComboBox();
 
         setLocationRelativeTo(null);
     }
 
     private void loadHewanTable() {
         try {
-            List<Hewan> hewanList
-                    = hewanController.getHewanByUserId(currentUser.getIdUser());
+            List<Hewan> hewanList = hewanController.getHewanByUserId(currentUser.getIdUser());
 
             DefaultTableModel model
                     = (DefaultTableModel) tblListHewan.getModel();
@@ -66,6 +92,37 @@ public class CustomerFrame extends javax.swing.JFrame {
                     hewan.getRas(),
                     hewan.getUmur()
                 });
+            }
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }
+
+    private void loadHewanComboBox() {
+        cbHewan.removeAllItems();
+
+        try {
+            List<Hewan> hewanList = hewanController.getHewanByUserId(currentUser.getIdUser());
+
+            for (Hewan hewan : hewanList) {
+                cbHewan.addItem(hewan);
+            }
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }
+
+    private void loadLayananComboBox() {
+        cbLayanan.removeAllItems();
+
+        try {
+            List<Layanan> layananList
+                    = layananController.getAllLayanan();
+
+            for (Layanan layanan : layananList) {
+                cbLayanan.addItem(layanan);
             }
 
         } catch (SQLException e) {
@@ -123,7 +180,6 @@ public class CustomerFrame extends javax.swing.JFrame {
         ReservasiPanel = new javax.swing.JPanel();
         cbHewan = new javax.swing.JComboBox<>();
         cbLayanan = new javax.swing.JComboBox<>();
-        cbDate = new javax.swing.JComboBox<>();
         jLabel11 = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
         jLabel13 = new javax.swing.JLabel();
@@ -132,6 +188,7 @@ public class CustomerFrame extends javax.swing.JFrame {
         cbTime = new javax.swing.JComboBox<>();
         btnCreateReservasi = new javax.swing.JButton();
         btnClearReservasi = new javax.swing.JButton();
+        cbDate = new com.toedter.calendar.JDateChooser();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -430,12 +487,10 @@ public class CustomerFrame extends javax.swing.JFrame {
 
         ContentPanel.add(HewanPanel, "hewan");
 
-        cbHewan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         cbHewan.addActionListener(this::cbHewanActionPerformed);
 
-        cbLayanan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-
-        cbDate.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cbLayanan.setModel(new javax.swing.DefaultComboBoxModel<>());
+        cbLayanan.addActionListener(this::cbLayananActionPerformed);
 
         jLabel11.setText("Date:");
 
@@ -449,12 +504,13 @@ public class CustomerFrame extends javax.swing.JFrame {
 
         jLabel15.setText("Time :");
 
-        cbTime.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cbTime.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] {}));
 
         btnCreateReservasi.setText("Create");
         btnCreateReservasi.addActionListener(this::btnCreateReservasiActionPerformed);
 
         btnClearReservasi.setText("Clear");
+        btnClearReservasi.addActionListener(this::btnClearReservasiActionPerformed);
 
         javax.swing.GroupLayout ReservasiPanelLayout = new javax.swing.GroupLayout(ReservasiPanel);
         ReservasiPanel.setLayout(ReservasiPanelLayout);
@@ -466,21 +522,21 @@ public class CustomerFrame extends javax.swing.JFrame {
                         .addGap(180, 180, 180)
                         .addComponent(jLabel12))
                     .addGroup(ReservasiPanelLayout.createSequentialGroup()
+                        .addGap(138, 138, 138)
+                        .addComponent(btnCreateReservasi)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnClearReservasi))
+                    .addGroup(ReservasiPanelLayout.createSequentialGroup()
                         .addGap(62, 62, 62)
                         .addGroup(ReservasiPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addComponent(cbLayanan, 0, 339, Short.MAX_VALUE)
                             .addComponent(jLabel11)
                             .addComponent(cbHewan, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(cbDate, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(jLabel13)
                             .addComponent(jLabel14)
                             .addComponent(jLabel15)
-                            .addComponent(cbTime, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                    .addGroup(ReservasiPanelLayout.createSequentialGroup()
-                        .addGap(138, 138, 138)
-                        .addComponent(btnCreateReservasi)
-                        .addGap(18, 18, 18)
-                        .addComponent(btnClearReservasi)))
+                            .addComponent(cbTime, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(cbDate, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
                 .addContainerGap(63, Short.MAX_VALUE))
         );
         ReservasiPanelLayout.setVerticalGroup(
@@ -521,10 +577,18 @@ public class CustomerFrame extends javax.swing.JFrame {
     private void btnReservasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReservasiActionPerformed
         // TODO add your handling code here:
         cardLayout.show(ContentPanel, "reservasi");
+        cbHewan.setSelectedIndex(-1);
+        cbLayanan.setSelectedIndex(-1);
+        cbTime.setSelectedIndex(-1);
+        cbDate.setDate(null);
     }//GEN-LAST:event_btnReservasiActionPerformed
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
         // TODO add your handling code here:
+        LoginFrame loginFrame = new LoginFrame(authController);
+        loginFrame.setVisible(true);
+
+        this.dispose();
     }//GEN-LAST:event_btnLogoutActionPerformed
 
     private void tfNamaHewanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tfNamaHewanActionPerformed
@@ -537,10 +601,80 @@ public class CustomerFrame extends javax.swing.JFrame {
 
     private void cbHewanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cbHewanActionPerformed
         // TODO add your handling code here:
+        Hewan selectedHewan = (Hewan) cbHewan.getSelectedItem();
+
+        if (selectedHewan != null) {
+            int idHewan = selectedHewan.getIdHewan();
+
+            System.out.println("Selected Hewan ID: " + idHewan);
+        }
     }//GEN-LAST:event_cbHewanActionPerformed
 
     private void btnCreateReservasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCreateReservasiActionPerformed
         // TODO add your handling code here:
+        Hewan selectedHewan = (Hewan) cbHewan.getSelectedItem();
+        Layanan selectedLayanan = (Layanan) cbLayanan.getSelectedItem();
+        Date selectedDate = cbDate.getDate();
+        String selectedTime = (String) cbTime.getSelectedItem();
+
+        if (selectedHewan == null || selectedLayanan == null
+                || selectedDate == null || selectedTime == null) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please fill in all fields!",
+                    "Missing Information",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return;
+        }
+
+        try {
+            //Convert Date to LocalDate
+            LocalDate tanggalReservasi = selectedDate.toInstant()
+                    .atZone(ZoneId.systemDefault())
+                    .toLocalDate();
+
+            //Convert String to LocalTime
+            LocalTime jamReservasi = LocalTime.parse(selectedTime);
+
+            Reservasi reservasi = new Reservasi(
+                    0,
+                    currentUser.getIdUser(),
+                    selectedHewan.getIdHewan(),
+                    selectedLayanan.getIdLayanan(),
+                    tanggalReservasi,
+                    jamReservasi,
+                    StatusReservasi.MENUNGGU,
+                    LocalDateTime.now()
+            );
+
+            boolean success = reservasiController.createReservasi(reservasi);
+
+            if (success) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Reservation successfully created!",
+                        "Success",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
+                cbHewan.setSelectedIndex(-1);
+                cbLayanan.setSelectedIndex(-1);
+                cbTime.setSelectedIndex(-1);
+                cbDate.setDate(null);
+            }
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Database error: " + e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+
     }//GEN-LAST:event_btnCreateReservasiActionPerformed
 
     private void btnJadwalDokterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnJadwalDokterActionPerformed
@@ -607,6 +741,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                 tfUmur.setText("");
 
                 loadHewanTable();
+                loadHewanComboBox();
             }
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(
@@ -634,6 +769,25 @@ public class CustomerFrame extends javax.swing.JFrame {
         tfUmur.setText("");
     }//GEN-LAST:event_btnClearHewanActionPerformed
 
+    private void cbLayananActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cbLayananActionPerformed
+        // TODO add your handling code here:
+        Layanan selectedLayanan = (Layanan) cbLayanan.getSelectedItem();
+
+        if (selectedLayanan != null) {
+            int idLayanan = selectedLayanan.getIdLayanan();
+
+            System.out.println("Selected Layanan ID: " + idLayanan);
+        }
+    }//GEN-LAST:event_cbLayananActionPerformed
+
+    private void btnClearReservasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearReservasiActionPerformed
+        // TODO add your handling code here:
+        cbHewan.setSelectedIndex(-1);
+        cbLayanan.setSelectedIndex(-1);
+        cbTime.setSelectedIndex(-1);
+        cbDate.setDate(null);
+    }//GEN-LAST:event_btnClearReservasiActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel ContentPanel;
     private javax.swing.JPanel HewanPanel;
@@ -650,11 +804,11 @@ public class CustomerFrame extends javax.swing.JFrame {
     private javax.swing.JButton btnJadwalDokter;
     private javax.swing.JButton btnLogout;
     private javax.swing.JButton btnReservasi;
-    private javax.swing.JComboBox<String> cbDate;
+    private com.toedter.calendar.JDateChooser cbDate;
     private javax.swing.JComboBox<String> cbDokterSearchByName;
     private javax.swing.JComboBox<String> cbDokterSearchBydate;
-    private javax.swing.JComboBox<String> cbHewan;
-    private javax.swing.JComboBox<String> cbLayanan;
+    private javax.swing.JComboBox<Hewan> cbHewan;
+    private javax.swing.JComboBox<Layanan> cbLayanan;
     private javax.swing.JComboBox<String> cbTime;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
