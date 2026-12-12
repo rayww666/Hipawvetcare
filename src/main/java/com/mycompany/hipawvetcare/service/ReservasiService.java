@@ -6,14 +6,20 @@ package com.mycompany.hipawvetcare.service;
 
 import com.mycompany.hipawvetcare.repository.IReservasiRepository;
 import com.mycompany.hipawvetcare.model.Reservasi;
+import com.mycompany.hipawvetcare.model.ReservasiView;
+import com.mycompany.hipawvetcare.model.StatusReservasi;
 
+import java.util.List;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.LocalDateTime;
 
 /**
  *
  * @author Ray Wishnu
  */
-public class ReservasiService implements IReservasiService{
+public class ReservasiService implements IReservasiService {
 
     private final IReservasiRepository reservasiRepository;
 
@@ -21,7 +27,29 @@ public class ReservasiService implements IReservasiService{
         this.reservasiRepository = reservasiRepository;
     }
 
-    public boolean createReservasi(Reservasi reservasi) throws SQLException {
+    @Override
+    public boolean createReservasi(int idUser, int idHewan, int idLayanan, LocalDate tanggalReservasi, LocalTime jamReservasi) throws SQLException {
+
+        Reservasi reservasi = new Reservasi(
+                0,
+                idUser,
+                idHewan,
+                idLayanan,
+                tanggalReservasi,
+                jamReservasi,
+                StatusReservasi.MENUNGGU,
+                LocalDateTime.now()
+        );
         return reservasiRepository.createReservasi(reservasi);
+    }
+    
+    @Override
+    public List<Reservasi> getReservasiByUserId(int idUser) throws SQLException{
+        return reservasiRepository.getReservasiByUserId(idUser);
+    }
+    
+    @Override
+    public List<ReservasiView> getReservasiViewByUserId(int idUser) throws SQLException{
+        return reservasiRepository.getReservasiViewByUserId(idUser);
     }
 }

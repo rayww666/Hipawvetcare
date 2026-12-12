@@ -5,8 +5,7 @@
 package com.mycompany.hipawvetcare.view;
 
 import com.mycompany.hipawvetcare.controller.AuthController;
-import com.mycompany.hipawvetcare.model.User;
-import com.mycompany.hipawvetcare.model.Role;
+
 import javax.swing.JOptionPane;
 import java.sql.SQLException;
 
@@ -171,10 +170,14 @@ public class RegisterFrame extends javax.swing.JFrame {
             return;
         }
 
-        User user = new User(0, name, username, email, password, Role.CUSTOMER);
         try {
 
-            boolean success = authController.register(user);
+            boolean success = authController.register(
+                    name,
+                    username,
+                    email,
+                    password
+            );
 
             if (success) {
                 JOptionPane.showMessageDialog(
@@ -186,6 +189,7 @@ public class RegisterFrame extends javax.swing.JFrame {
 
                 loginFrame.setVisible(true);
                 this.dispose();
+
             } else {
                 JOptionPane.showMessageDialog(
                         this,

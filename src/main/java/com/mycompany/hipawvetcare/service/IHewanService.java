@@ -7,13 +7,14 @@ package com.mycompany.hipawvetcare.service;
 import com.mycompany.hipawvetcare.model.Hewan;
 import java.util.List;
 import java.sql.SQLException;
+
 /**
  *
  * @author Ray Wishnu
  */
 public interface IHewanService {
-    
-    boolean addHewan(Hewan hewan) throws SQLException;
-    
+
+    boolean addHewan(String nama, String jenis, String ras, int umur, int idUser) throws SQLException;
+
     List<Hewan> getHewanByUserId(int idUser) throws SQLException;
 }

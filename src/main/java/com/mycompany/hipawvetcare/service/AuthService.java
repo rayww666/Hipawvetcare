@@ -4,6 +4,7 @@
  */
 package com.mycompany.hipawvetcare.service;
 
+import com.mycompany.hipawvetcare.model.Role;
 import com.mycompany.hipawvetcare.repository.IUserRepository;
 import com.mycompany.hipawvetcare.model.User;
 import java.sql.SQLException;
@@ -21,11 +22,20 @@ public class AuthService implements IAuthService {
     }
 
     @Override
-    public boolean register(User user) throws SQLException {
+    public boolean register(String name, String username, String email, String password) throws SQLException {
 
-        if (userRepository.findByUsername(user.getUsername()) != null || userRepository.findByEmail(user.getEmail()) != null) {
+        if (userRepository.findByUsername(username) != null || userRepository.findByEmail(email) != null) {
             return false;
         }
+
+        User user = new User(
+                0,
+                name,
+                username,
+                email,
+                password,
+                Role.CUSTOMER
+        );
 
         return userRepository.registerUser(user);
     }

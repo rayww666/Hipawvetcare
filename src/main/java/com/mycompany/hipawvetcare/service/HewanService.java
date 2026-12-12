@@ -22,7 +22,17 @@ public class HewanService implements IHewanService {
     }
 
     @Override
-    public boolean addHewan(Hewan hewan) throws SQLException {
+    public boolean addHewan(String nama, String jenis, String ras, int umur, int idUser) throws SQLException {
+
+        Hewan hewan = new Hewan(
+                0,
+                nama,
+                jenis,
+                ras,
+                umur,
+                idUser
+        );
+
         return hewanRepository.addHewan(hewan);
     }
 
