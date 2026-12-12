@@ -6,22 +6,40 @@ package com.mycompany.hipawvetcare.controller;
 
 import com.mycompany.hipawvetcare.service.IReservasiService;
 import com.mycompany.hipawvetcare.model.Reservasi;
+import com.mycompany.hipawvetcare.model.ReservasiView;
 
+import java.util.List;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 /**
  *
  * @author Ray Wishnu
  */
 public class ReservasiController {
-    
+
     private final IReservasiService reservasiService;
 
     public ReservasiController(IReservasiService reservasiService) {
         this.reservasiService = reservasiService;
     }
 
-    public boolean createReservasi(Reservasi reservasi) throws SQLException {
-        return reservasiService.createReservasi(reservasi);
+    public boolean createReservasi(int idUser, int idHewan, int idLayanan, LocalDate tanggalReservasi, LocalTime jamReservasi) throws SQLException {
+        return reservasiService.createReservasi(
+                idUser,
+                idHewan,
+                idLayanan,
+                tanggalReservasi,
+                jamReservasi
+        );
+    }
+
+    public List<Reservasi> getReservasiByUserId(int idUser) throws SQLException {
+        return reservasiService.getReservasiByUserId(idUser);
+    }
+    
+    public List<ReservasiView> getReservasiViewByUserId(int idUser) throws SQLException{
+        return reservasiService.getReservasiViewByUserId(idUser);
     }
 }

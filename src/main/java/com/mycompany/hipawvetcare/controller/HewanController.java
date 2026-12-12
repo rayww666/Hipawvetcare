@@ -22,8 +22,14 @@ public class HewanController {
         this.hewanService = hewanService;
     }
 
-    public boolean addHewan(Hewan hewan) throws SQLException {
-        return hewanService.addHewan(hewan);
+    public boolean addHewan(String nama, String jenis, String ras, int umur, int idUser) throws SQLException {
+        return hewanService.addHewan(
+                nama,
+                jenis,
+                ras,
+                umur,
+                idUser
+        );
     }
 
     public List<Hewan> getHewanByUserId(int idUser) throws SQLException {

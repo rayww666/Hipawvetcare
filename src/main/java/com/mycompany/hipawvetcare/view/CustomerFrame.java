@@ -8,11 +8,10 @@ import com.mycompany.hipawvetcare.controller.AuthController;
 import com.mycompany.hipawvetcare.controller.HewanController;
 import com.mycompany.hipawvetcare.controller.LayananController;
 import com.mycompany.hipawvetcare.controller.ReservasiController;
-import com.mycompany.hipawvetcare.model.StatusReservasi;
-import com.mycompany.hipawvetcare.model.Reservasi;
 import com.mycompany.hipawvetcare.model.Layanan;
 import com.mycompany.hipawvetcare.model.User;
 import com.mycompany.hipawvetcare.model.Hewan;
+import com.mycompany.hipawvetcare.model.ReservasiView;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.JOptionPane;
 import java.sql.SQLException;
@@ -21,7 +20,6 @@ import java.util.List;
 import java.util.Date;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.LocalDateTime;
 import java.time.ZoneId;
 
 /**
@@ -45,6 +43,7 @@ public class CustomerFrame extends javax.swing.JFrame {
      * @param authController
      * @param hewanController
      * @param layananController
+     * @param reservasiController
      * @param user
      */
     public CustomerFrame(AuthController authController, HewanController hewanController,
@@ -72,6 +71,7 @@ public class CustomerFrame extends javax.swing.JFrame {
         loadHewanTable();
         loadHewanComboBox();
         loadLayananComboBox();
+        loadReservasiTable();
 
         setLocationRelativeTo(null);
     }
@@ -94,6 +94,28 @@ public class CustomerFrame extends javax.swing.JFrame {
                 });
             }
 
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }
+
+    private void loadReservasiTable() {
+        try {
+            List<ReservasiView> reservasiList = reservasiController.getReservasiViewByUserId(currentUser.getIdUser());
+
+            DefaultTableModel model
+                    = (DefaultTableModel) tblReservasi.getModel();
+
+            model.setRowCount(0);
+
+            for (ReservasiView reservasi : reservasiList) {
+                model.addRow(new Object[]{
+                    reservasi.getNamaHewan(),
+                    reservasi.getTanggalReservasi(),
+                    reservasi.getJamReservasi(),
+                    reservasi.getNamaLayanan()
+                });
+            }
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this, e.getMessage());
         }
@@ -255,7 +277,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                 {null, null, null, null}
             },
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "Nama", "Tanggal", "Waktu", "Layanan"
             }
         ));
         jScrollPane1.setViewportView(tblReservasi);
@@ -639,18 +661,13 @@ public class CustomerFrame extends javax.swing.JFrame {
             //Convert String to LocalTime
             LocalTime jamReservasi = LocalTime.parse(selectedTime);
 
-            Reservasi reservasi = new Reservasi(
-                    0,
+            boolean success = reservasiController.createReservasi(
                     currentUser.getIdUser(),
                     selectedHewan.getIdHewan(),
                     selectedLayanan.getIdLayanan(),
                     tanggalReservasi,
-                    jamReservasi,
-                    StatusReservasi.MENUNGGU,
-                    LocalDateTime.now()
+                    jamReservasi
             );
-
-            boolean success = reservasiController.createReservasi(reservasi);
 
             if (success) {
                 JOptionPane.showMessageDialog(
@@ -691,6 +708,7 @@ public class CustomerFrame extends javax.swing.JFrame {
     private void btnHomeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHomeActionPerformed
         // TODO add your handling code here:
         cardLayout.show(ContentPanel, "home");
+        loadReservasiTable();
     }//GEN-LAST:event_btnHomeActionPerformed
 
     private void btnAddHewanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddHewanActionPerformed
@@ -716,16 +734,13 @@ public class CustomerFrame extends javax.swing.JFrame {
         try {
             int umur = Integer.parseInt(umurText);
 
-            Hewan hewan = new Hewan(
-                    0,
+            boolean succes = hewanController.addHewan(
                     namaHewan,
                     jenis,
                     ras,
                     umur,
                     currentUser.getIdUser()
             );
-
-            boolean succes = hewanController.addHewan(hewan);
 
             if (succes) {
                 JOptionPane.showMessageDialog(

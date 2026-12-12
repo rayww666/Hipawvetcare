@@ -6,9 +6,15 @@ package com.mycompany.hipawvetcare.repository;
 
 import com.mycompany.hipawvetcare.config.DatabaseConnection;
 import com.mycompany.hipawvetcare.model.Reservasi;
+import com.mycompany.hipawvetcare.model.StatusReservasi;
+import com.mycompany.hipawvetcare.model.ReservasiView;
+
+import java.util.List;
+import java.util.ArrayList;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.ResultSet;
 
 /**
  *
@@ -16,6 +22,7 @@ import java.sql.SQLException;
  */
 public class ReservasiRepository implements IReservasiRepository {
 
+    @Override
     public boolean createReservasi(Reservasi reservasi) throws SQLException {
         String sql = "INSERT INTO reservasi(idUser, idHewan, idLayanan,"
                 + "tanggalReservasi, jamReservasi, statusReservasi, tanggalDibuat)"
@@ -36,4 +43,70 @@ public class ReservasiRepository implements IReservasiRepository {
             return rowInserted > 0;
         }
     }
+
+    @Override
+    public List<Reservasi> getReservasiByUserId(int idUser) throws SQLException {
+        String sql = "SELECT * FROM reservasi WHERE idUser = ?";
+
+        List<Reservasi> reservasiList = new ArrayList<>();
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, idUser);
+
+            try (ResultSet rs = stmt.executeQuery();) {
+
+                while (rs.next()) {
+                    Reservasi reservasi = new Reservasi(
+                            rs.getInt("idReservasi"),
+                            rs.getInt("idUser"),
+                            rs.getInt("idHewan"),
+                            rs.getInt("idLayanan"),
+                            rs.getDate("tanggalReservasi").toLocalDate(),
+                            rs.getTime("jamReservasi").toLocalTime(),
+                            StatusReservasi.valueOf(rs.getString("statusReservasi")),
+                            rs.getTimestamp("tanggalDibuat").toLocalDateTime()
+                    );
+                    reservasiList.add(reservasi);
+                }
+            }
+        }
+
+        return reservasiList;
+    }
+    
+    @Override
+    public List<ReservasiView> getReservasiViewByUserId(int idUser) throws SQLException {
+
+    String sql = "SELECT h.nama AS namaHewan, "
+            + "r.tanggalReservasi, r.jamReservasi, "
+            + "l.namaLayanan "
+            + "FROM reservasi r "
+            + "JOIN animals h ON r.idHewan = h.idHewan "
+            + "JOIN layanan l ON r.idLayanan = l.idLayanan "
+            + "WHERE r.idUser = ?";
+
+    List<ReservasiView> reservasiList = new ArrayList<>();
+
+    try (Connection conn = DatabaseConnection.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+        stmt.setInt(1, idUser);
+
+        try (ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+                ReservasiView reservasi = new ReservasiView(
+                        rs.getString("namaHewan"),
+                        rs.getDate("tanggalReservasi").toLocalDate(),
+                        rs.getTime("jamReservasi").toLocalTime(),
+                        rs.getString("namaLayanan")
+                );
+
+                reservasiList.add(reservasi);
+            }
+        }
+    }
+
+    return reservasiList;
+}
 }

@@ -12,8 +12,8 @@ import java.sql.SQLException;
  * @author Ray Wishnu
  */
 public interface IAuthService {
-    
-    boolean register(User user) throws SQLException;
-    
+
+    boolean register(String name, String username, String email, String password) throws SQLException;
+
     User login(String username, String password) throws SQLException;
 }

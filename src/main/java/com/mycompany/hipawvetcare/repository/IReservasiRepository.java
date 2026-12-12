@@ -5,7 +5,9 @@
 package com.mycompany.hipawvetcare.repository;
 
 import com.mycompany.hipawvetcare.model.Reservasi;
+import com.mycompany.hipawvetcare.model.ReservasiView;
 
+import java.util.List;
 import java.sql.SQLException;
 
 /**
@@ -15,4 +17,8 @@ import java.sql.SQLException;
 public interface IReservasiRepository {
     
     boolean createReservasi(Reservasi reservasi) throws SQLException;
+    
+    List<Reservasi> getReservasiByUserId(int idUser) throws SQLException;
+    
+    List<ReservasiView> getReservasiViewByUserId(int idUser) throws SQLException;
 }

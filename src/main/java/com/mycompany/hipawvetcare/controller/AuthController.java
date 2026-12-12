@@ -14,18 +14,23 @@ import java.sql.SQLException;
  * @author Ray Wishnu
  */
 public class AuthController {
-    
+
     private final IAuthService authService;
-    
-    public AuthController(IAuthService authService){
+
+    public AuthController(IAuthService authService) {
         this.authService = authService;
     }
-    
-    public boolean register(User user) throws SQLException{
-        return authService.register(user);
+
+    public boolean register(String name, String username, String email, String password) throws SQLException {
+        return authService.register(
+                name,
+                username,
+                email,
+                password
+        );
     }
-    
-    public User login(String username, String password) throws SQLException{
+
+    public User login(String username, String password) throws SQLException {
         return authService.login(username, password);
     }
 }
