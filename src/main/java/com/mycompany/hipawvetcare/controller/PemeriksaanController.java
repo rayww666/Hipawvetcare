@@ -6,9 +6,11 @@ package com.mycompany.hipawvetcare.controller;
 
 import com.mycompany.hipawvetcare.model.AgendaItem;
 import com.mycompany.hipawvetcare.model.DetailPasien;
+import com.mycompany.hipawvetcare.model.RiwayatKunjungan;
 import com.mycompany.hipawvetcare.model.User;
 import com.mycompany.hipawvetcare.service.IAgendaAntreanService;
 import com.mycompany.hipawvetcare.service.IIntegrationClient;
+import com.mycompany.hipawvetcare.service.IRiwayatMedisService;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
@@ -20,11 +22,14 @@ import java.util.Optional;
 public class PemeriksaanController {
     private final IIntegrationClient integrationClient;
     private final IAgendaAntreanService agendaAntreanService;
+    private final IRiwayatMedisService riwayatMedisService;
 
     public PemeriksaanController(IIntegrationClient integrationClient,
-            IAgendaAntreanService agendaAntreanService) {
+            IAgendaAntreanService agendaAntreanService,
+            IRiwayatMedisService riwayatMedisService) {
         this.integrationClient = integrationClient;
         this.agendaAntreanService = agendaAntreanService;
+        this.riwayatMedisService = riwayatMedisService;
     }
 
     public List<AgendaItem> bukaMenuAgenda(User petugas) throws SQLException {
@@ -36,6 +41,12 @@ public class PemeriksaanController {
             throws SQLException {
         pastikanDiizinkan(petugas);
         return agendaAntreanService.kunciPasien(idReservasi, petugas.getIdUser());
+    }
+
+    public List<RiwayatKunjungan> getRiwayat(int idHewan, User petugas)
+            throws SQLException {
+        pastikanDiizinkan(petugas);
+        return riwayatMedisService.ambilRiwayat(idHewan);
     }
 
     private void pastikanDiizinkan(User petugas) {

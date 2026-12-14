@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Optional;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import java.util.function.Consumer;
 
 /**
  *
@@ -70,17 +71,25 @@ public class AgendaPage extends javax.swing.JPanel {
         AgendaItem item = agenda.get(tblAgenda.convertRowIndexToModel(baris));
         try {
             Optional<DetailPasien> detail = controller.pilihPasien(item.getIdReservasi(), petugas);
+            bukaMenuAgenda();
             if (detail.isPresent()) {
                 tampilkanDetail(detail.get());
+                onPasienDipilih.accept(detail.get());
             } else {
                 pesanDitangani();
             }
-            bukaMenuAgenda();
         } catch (SQLException e) {
             tampilkanError("Database error: " + e.getMessage());
         } catch (SecurityException e) {
             tampilkanError(e.getMessage());
         }
+    }
+    
+    private Consumer<DetailPasien> onPasienDipilih = pasien -> {
+    };
+
+    public void setOnPasienDipilih(Consumer<DetailPasien> onPasienDipilih) {
+        this.onPasienDipilih = onPasienDipilih;
     }
 
     private void tampilkanAgenda(List<AgendaItem> daftar) {

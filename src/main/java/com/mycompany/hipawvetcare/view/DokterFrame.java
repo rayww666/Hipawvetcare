@@ -8,6 +8,7 @@ import com.mycompany.hipawvetcare.controller.AuthController;
 import com.mycompany.hipawvetcare.controller.PemeriksaanController;
 import com.mycompany.hipawvetcare.model.Role;
 import com.mycompany.hipawvetcare.model.User;
+import com.mycompany.hipawvetcare.model.DetailPasien;
 
 /**
  *
@@ -22,6 +23,8 @@ public class DokterFrame extends javax.swing.JFrame {
      */
     private static final String KARTU_AGENDA = "agenda";
 
+    private static final String KARTU_RIWAYAT = "riwayat";
+    private RiwayatMedisPage riwayatMedisPage;
     private final AuthController authController;
     private final AgendaPage agendaPage;
 
@@ -39,7 +42,16 @@ public class DokterFrame extends javax.swing.JFrame {
 
         agendaPage = new AgendaPage(pemeriksaanController, petugas);
         contentPanel.add(agendaPage, KARTU_AGENDA);
+        riwayatMedisPage = new RiwayatMedisPage(pemeriksaanController, petugas);
+        contentPanel.add(riwayatMedisPage, KARTU_RIWAYAT);
+        agendaPage.setOnPasienDipilih(this::tampilkanRiwayat);
+        riwayatMedisPage.setOnKembali(this::tampilkanAgenda);
         tampilkanAgenda();
+    }
+    
+    private void tampilkanRiwayat(DetailPasien pasien) {
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, KARTU_RIWAYAT);
+        riwayatMedisPage.bukaRiwayat(pasien);
     }
 
     /**

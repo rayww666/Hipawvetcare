@@ -11,12 +11,13 @@ import com.mycompany.hipawvetcare.controller.PemeriksaanController;
 import com.mycompany.hipawvetcare.model.User;
 import com.mycompany.hipawvetcare.repository.AntreanRepository;
 import com.mycompany.hipawvetcare.repository.IAntreanRepository;
-import com.mycompany.hipawvetcare.repository.IRekamMedisRepository;
 import com.mycompany.hipawvetcare.repository.RekamMedisRepository;
 import com.mycompany.hipawvetcare.service.AgendaAntreanService;
 import com.mycompany.hipawvetcare.service.IAgendaAntreanService;
 import com.mycompany.hipawvetcare.service.IIntegrationClient;
+import com.mycompany.hipawvetcare.service.IRiwayatMedisService;
 import com.mycompany.hipawvetcare.service.IntegrationClient;
+import com.mycompany.hipawvetcare.service.RiwayatMedisService;
 import java.time.Clock;
 import javax.swing.JFrame;
 
@@ -33,14 +34,16 @@ public class DokterDashboardFactory {
         IConnectionProvider db = new DefaultConnectionProvider();
 
         IAntreanRepository antreanRepository = new AntreanRepository(db);
-        IRekamMedisRepository rekamMedisRepository = new RekamMedisRepository(db);
+        RekamMedisRepository rekamMedisRepository = new RekamMedisRepository(db);
 
         IIntegrationClient integrationClient = new IntegrationClient(antreanRepository);
         IAgendaAntreanService agendaAntreanService = new AgendaAntreanService(
                 integrationClient, rekamMedisRepository, Clock.systemDefaultZone());
 
-        PemeriksaanController pemeriksaanController
-                = new PemeriksaanController(integrationClient, agendaAntreanService);
+        IRiwayatMedisService riwayatMedisService = new RiwayatMedisService(rekamMedisRepository);
+
+        PemeriksaanController pemeriksaanController = new PemeriksaanController(
+                integrationClient, agendaAntreanService, riwayatMedisService);
 
         return new DokterFrame(authController, pemeriksaanController, petugas);
     }

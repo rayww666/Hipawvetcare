@@ -6,6 +6,7 @@ package com.mycompany.hipawvetcare.repository;
 
 import com.mycompany.hipawvetcare.config.IConnectionProvider;
 import com.mycompany.hipawvetcare.model.RekamMedis;
+import com.mycompany.hipawvetcare.model.RiwayatKunjungan;
 import com.mycompany.hipawvetcare.model.StatusRekam;
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -14,16 +15,28 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
  *
  * @author syahrilfarhan
  */
-public class RekamMedisRepository implements IRekamMedisRepository {
+public class RekamMedisRepository implements IRekamMedisRepository, IRiwayatMedisRepository {
 
     /** Kode error MySQL untuk pelanggaran kunci UNIQUE. */
     private static final int KODE_DUPLIKAT = 1062;
+
+    private static final String SELECT_KUNJUNGAN
+            = "SELECT rm.idRekamMedis, rm.waktuMulai, rm.beratBadan, rm.hasilPemeriksaan, "
+            + "rm.diagnosis, rm.catatanTindakan, u.nama AS namaTenagaMedis, l.namaLayanan "
+            + "FROM rekam_medis rm "
+            + "JOIN reservasi r ON r.idReservasi = rm.idReservasi "
+            + "JOIN users u ON u.idUser = rm.idTenagaMedis "
+            + "JOIN layanan l ON l.idLayanan = r.idLayanan "
+            + "WHERE r.idHewan = ? AND rm.statusRekam = ? "
+            + "ORDER BY rm.waktuMulai DESC";
 
     private final IConnectionProvider db;
 
@@ -62,6 +75,22 @@ public class RekamMedisRepository implements IRekamMedisRepository {
         }
     }
 
+    @Override
+    public List<RiwayatKunjungan> cariKunjungan(int idHewan) throws SQLException {
+        List<RiwayatKunjungan> kunjungan = new ArrayList<>();
+        try (Connection conn = db.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(SELECT_KUNJUNGAN)) {
+            stmt.setInt(1, idHewan);
+            stmt.setString(2, StatusRekam.TERKUNCI.name());
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    kunjungan.add(mapRiwayatKunjungan(rs));
+                }
+            }
+        }
+        return kunjungan;
+    }
+
     private RekamMedis mapRekamMedis(ResultSet rs) throws SQLException {
         BigDecimal beratBadan = rs.getBigDecimal("beratBadan");
         Timestamp waktuSelesai = rs.getTimestamp("waktuSelesai");
@@ -76,6 +105,19 @@ public class RekamMedisRepository implements IRekamMedisRepository {
                 rs.getTimestamp("waktuMulai").toLocalDateTime(),
                 waktuSelesai == null ? null : waktuSelesai.toLocalDateTime(),
                 StatusRekam.valueOf(rs.getString("statusRekam"))
+        );
+    }
+
+    private RiwayatKunjungan mapRiwayatKunjungan(ResultSet rs) throws SQLException {
+        return new RiwayatKunjungan(
+                rs.getInt("idRekamMedis"),
+                rs.getTimestamp("waktuMulai").toLocalDateTime(),
+                rs.getString("namaLayanan"),
+                rs.getString("namaTenagaMedis"),
+                rs.getBigDecimal("beratBadan").doubleValue(),
+                rs.getString("hasilPemeriksaan"),
+                rs.getString("diagnosis"),
+                rs.getString("catatanTindakan")
         );
     }
 }
