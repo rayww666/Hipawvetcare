@@ -1,0 +1,47 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.mycompany.hipawvetcare.view;
+
+import com.mycompany.hipawvetcare.config.DefaultConnectionProvider;
+import com.mycompany.hipawvetcare.config.IConnectionProvider;
+import com.mycompany.hipawvetcare.controller.AuthController;
+import com.mycompany.hipawvetcare.controller.PemeriksaanController;
+import com.mycompany.hipawvetcare.model.User;
+import com.mycompany.hipawvetcare.repository.AntreanRepository;
+import com.mycompany.hipawvetcare.repository.IAntreanRepository;
+import com.mycompany.hipawvetcare.repository.IRekamMedisRepository;
+import com.mycompany.hipawvetcare.repository.RekamMedisRepository;
+import com.mycompany.hipawvetcare.service.AgendaAntreanService;
+import com.mycompany.hipawvetcare.service.IAgendaAntreanService;
+import com.mycompany.hipawvetcare.service.IIntegrationClient;
+import com.mycompany.hipawvetcare.service.IntegrationClient;
+import java.time.Clock;
+import javax.swing.JFrame;
+
+/**
+ *
+ * @author syahrilfarhan
+ */
+public class DokterDashboardFactory {
+
+    private DokterDashboardFactory() {
+    }
+
+    public static JFrame createDashboard(User petugas, AuthController authController) {
+        IConnectionProvider db = new DefaultConnectionProvider();
+
+        IAntreanRepository antreanRepository = new AntreanRepository(db);
+        IRekamMedisRepository rekamMedisRepository = new RekamMedisRepository(db);
+
+        IIntegrationClient integrationClient = new IntegrationClient(antreanRepository);
+        IAgendaAntreanService agendaAntreanService = new AgendaAntreanService(
+                integrationClient, rekamMedisRepository, Clock.systemDefaultZone());
+
+        PemeriksaanController pemeriksaanController
+                = new PemeriksaanController(integrationClient, agendaAntreanService);
+
+        return new DokterFrame(authController, pemeriksaanController, petugas);
+    }
+}
