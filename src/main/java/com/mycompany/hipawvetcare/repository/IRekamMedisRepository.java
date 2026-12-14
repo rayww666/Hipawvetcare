@@ -13,6 +13,7 @@ import java.util.Optional;
  * @author syahrilfarhan
  */
 public interface IRekamMedisRepository {
+
     Optional<RekamMedis> findByIdReservasi(int idReservasi) throws SQLException;
 
     /**
@@ -21,4 +22,12 @@ public interface IRekamMedisRepository {
      * @return false jika reservasi tersebut sudah punya rekam medis
      */
     boolean buatDraf(RekamMedis rekamMedis) throws SQLException;
+
+    /**
+     * Menyimpan isian pemeriksaan (berat badan, hasil, diagnosis, catatan).
+     * Hanya berlaku untuk rekam medis yang masih DRAF.
+     *
+     * @return false jika tidak ada rekam medis DRAF yang diperbarui
+     */
+    boolean updateIsian(RekamMedis rekamMedis) throws SQLException;
 }

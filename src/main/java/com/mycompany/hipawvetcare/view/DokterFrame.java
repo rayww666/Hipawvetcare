@@ -22,11 +22,13 @@ public class DokterFrame extends javax.swing.JFrame {
      * Creates new form DokterFrame
      */
     private static final String KARTU_AGENDA = "agenda";
-
     private static final String KARTU_RIWAYAT = "riwayat";
+    private static final String KARTU_REKAM_MEDIS = "rekam-medis";
+    
     private RiwayatMedisPage riwayatMedisPage;
     private final AuthController authController;
     private final AgendaPage agendaPage;
+    private FormRekamMedisPage formRekamMedisPage;
 
     public DokterFrame(AuthController authController,
             PemeriksaanController pemeriksaanController, User petugas) {
@@ -42,16 +44,29 @@ public class DokterFrame extends javax.swing.JFrame {
 
         agendaPage = new AgendaPage(pemeriksaanController, petugas);
         contentPanel.add(agendaPage, KARTU_AGENDA);
+
         riwayatMedisPage = new RiwayatMedisPage(pemeriksaanController, petugas);
         contentPanel.add(riwayatMedisPage, KARTU_RIWAYAT);
+        formRekamMedisPage = new FormRekamMedisPage(pemeriksaanController, petugas);
+        contentPanel.add(formRekamMedisPage, KARTU_REKAM_MEDIS);
+
         agendaPage.setOnPasienDipilih(this::tampilkanRiwayat);
         riwayatMedisPage.setOnKembali(this::tampilkanAgenda);
+
+        riwayatMedisPage.setOnMulaiPemeriksaan(this::tampilkanFormRekamMedis);
+        formRekamMedisPage.setOnKembali(this::tampilkanAgenda);
+
         tampilkanAgenda();
     }
     
     private void tampilkanRiwayat(DetailPasien pasien) {
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, KARTU_RIWAYAT);
         riwayatMedisPage.bukaRiwayat(pasien);
+    }
+    
+    private void tampilkanFormRekamMedis(DetailPasien pasien) {
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, KARTU_REKAM_MEDIS);
+        formRekamMedisPage.mulaiPeriksa(pasien);
     }
 
     /**

@@ -15,6 +15,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Timestamp;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -72,6 +73,28 @@ public class RekamMedisRepository implements IRekamMedisRepository, IRiwayatMedi
                 return false;
             }
             throw e;
+        }
+    }
+
+    @Override
+    public boolean updateIsian(RekamMedis rekamMedis) throws SQLException {
+        String sql = "UPDATE rekam_medis SET beratBadan = ?, hasilPemeriksaan = ?, "
+                + "diagnosis = ?, catatanTindakan = ? "
+                + "WHERE idRekamMedis = ? AND statusRekam = ?";
+        try (Connection conn = db.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+            Double beratBadan = rekamMedis.getBeratBadan();
+            if (beratBadan == null) {
+                stmt.setNull(1, Types.DECIMAL);
+            } else {
+                stmt.setBigDecimal(1, BigDecimal.valueOf(beratBadan));
+            }
+            stmt.setString(2, rekamMedis.getHasilPemeriksaan());
+            stmt.setString(3, rekamMedis.getDiagnosis());
+            stmt.setString(4, rekamMedis.getCatatanTindakan());
+            stmt.setInt(5, rekamMedis.getIdRekamMedis());
+            stmt.setString(6, StatusRekam.DRAF.name());
+            return stmt.executeUpdate() > 0;
         }
     }
 

@@ -12,6 +12,7 @@ import com.mycompany.hipawvetcare.model.User;
 import java.sql.SQLException;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.function.Consumer;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
@@ -28,6 +29,8 @@ public class RiwayatMedisPage extends javax.swing.JPanel {
     private final User petugas;
     private List<RiwayatKunjungan> riwayat = List.of();
     private Runnable onKembali = () -> { };
+    private DetailPasien pasienAktif;
+    private Consumer<DetailPasien> onMulaiPemeriksaan = pasien -> {};
     private DefaultTableModel tableModel;
     
     /**
@@ -59,6 +62,7 @@ public class RiwayatMedisPage extends javax.swing.JPanel {
     }
 
     public void bukaRiwayat(DetailPasien pasien) {
+        pasienAktif = pasien;
         Hewan hewan = pasien.getHewan();
         lblPasien.setText(hewan.getNama() + " (" + hewan.getJenis() + " / "
                 + atauStrip(hewan.getRas()) + "), pemilik " + pasien.getAgenda().getNamaPemilik());
@@ -117,8 +121,12 @@ public class RiwayatMedisPage extends javax.swing.JPanel {
     private String atauStrip(String teks) {
         return teks == null || teks.isBlank() ? "-" : teks;
     }
+  
+    public void setOnMulaiPemeriksaan(Consumer<DetailPasien> onMulaiPemeriksaan) {
+        this.onMulaiPemeriksaan = onMulaiPemeriksaan;
+    }
 
-    
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -134,6 +142,7 @@ public class RiwayatMedisPage extends javax.swing.JPanel {
         lblJudul = new javax.swing.JLabel();
         lblPasien = new javax.swing.JLabel();
         panelKembali = new javax.swing.JPanel();
+        btnMulaiPemeriksaan = new javax.swing.JButton();
         btnKembali = new javax.swing.JButton();
         scrollRiwayat = new javax.swing.JScrollPane();
         tblRiwayat = new javax.swing.JTable();
@@ -156,24 +165,15 @@ public class RiwayatMedisPage extends javax.swing.JPanel {
 
         header.add(judul, java.awt.BorderLayout.WEST);
 
+        panelKembali.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 5, 0));
+
+        btnMulaiPemeriksaan.setText("Mulai Pemeriksaan");
+        btnMulaiPemeriksaan.addActionListener(this::btnMulaiPemeriksaanActionPerformed);
+        panelKembali.add(btnMulaiPemeriksaan);
+
         btnKembali.setText("Kembali ke Agenda");
         btnKembali.addActionListener(this::btnKembaliActionPerformed);
-
-        javax.swing.GroupLayout panelKembaliLayout = new javax.swing.GroupLayout(panelKembali);
-        panelKembali.setLayout(panelKembaliLayout);
-        panelKembaliLayout.setHorizontalGroup(
-            panelKembaliLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelKembaliLayout.createSequentialGroup()
-                .addGap(0, 170, Short.MAX_VALUE)
-                .addComponent(btnKembali))
-        );
-        panelKembaliLayout.setVerticalGroup(
-            panelKembaliLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelKembaliLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(btnKembali)
-                .addContainerGap(12, Short.MAX_VALUE))
-        );
+        panelKembali.add(btnKembali);
 
         header.add(panelKembali, java.awt.BorderLayout.EAST);
 
@@ -211,9 +211,15 @@ public class RiwayatMedisPage extends javax.swing.JPanel {
         onKembali.run();
     }//GEN-LAST:event_btnKembaliActionPerformed
 
+    private void btnMulaiPemeriksaanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMulaiPemeriksaanActionPerformed
+        // TODO add your handling code here:
+         onMulaiPemeriksaan.accept(pasienAktif);
+    }//GEN-LAST:event_btnMulaiPemeriksaanActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnKembali;
+    private javax.swing.JButton btnMulaiPemeriksaan;
     private javax.swing.JPanel header;
     private javax.swing.JPanel judul;
     private javax.swing.JLabel lblJudul;

@@ -15,8 +15,10 @@ import com.mycompany.hipawvetcare.repository.RekamMedisRepository;
 import com.mycompany.hipawvetcare.service.AgendaAntreanService;
 import com.mycompany.hipawvetcare.service.IAgendaAntreanService;
 import com.mycompany.hipawvetcare.service.IIntegrationClient;
+import com.mycompany.hipawvetcare.service.IRekamMedisService;
 import com.mycompany.hipawvetcare.service.IRiwayatMedisService;
 import com.mycompany.hipawvetcare.service.IntegrationClient;
+import com.mycompany.hipawvetcare.service.RekamMedisService;
 import com.mycompany.hipawvetcare.service.RiwayatMedisService;
 import java.time.Clock;
 import javax.swing.JFrame;
@@ -41,9 +43,10 @@ public class DokterDashboardFactory {
                 integrationClient, rekamMedisRepository, Clock.systemDefaultZone());
 
         IRiwayatMedisService riwayatMedisService = new RiwayatMedisService(rekamMedisRepository);
+        IRekamMedisService rekamMedisService = new RekamMedisService(rekamMedisRepository);
 
         PemeriksaanController pemeriksaanController = new PemeriksaanController(
-                integrationClient, agendaAntreanService, riwayatMedisService);
+                integrationClient, agendaAntreanService, riwayatMedisService, rekamMedisService);
 
         return new DokterFrame(authController, pemeriksaanController, petugas);
     }
