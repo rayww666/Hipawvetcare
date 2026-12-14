@@ -13,36 +13,51 @@ import java.time.LocalTime;
  */
 public class ReservasiView {
 
-    private String namaHewan;
+    private final int idReservasi;
+    private final String namaHewan;
     private LocalDate tanggalReservasi;
     private LocalTime jamReservasi;
-    private String namaLayanan;
+    private final String namaLayanan;
 
     public ReservasiView(
+            int idReservasi,
             String namaHewan,
             LocalDate tanggalReservasi,
             LocalTime jamReservasi,
             String namaLayanan
     ) {
+        this.idReservasi = idReservasi;
         this.namaHewan = namaHewan;
         this.tanggalReservasi = tanggalReservasi;
         this.jamReservasi = jamReservasi;
         this.namaLayanan = namaLayanan;
     }
-    
-    public String getNamaHewan(){
+
+    public int getIdReservasi() {
+        return idReservasi;
+    }
+
+    public String getNamaHewan() {
         return namaHewan;
     }
-    
-    public LocalDate getTanggalReservasi(){
+
+    public LocalDate getTanggalReservasi() {
         return tanggalReservasi;
     }
-    
-    public LocalTime getJamReservasi(){
+
+    public LocalTime getJamReservasi() {
         return jamReservasi;
     }
-    
-    public String getNamaLayanan(){
+
+    public String getNamaLayanan() {
         return namaLayanan;
+    }
+
+    public void setTanggalReservasi(LocalDate tanggalReservasi) {
+        this.tanggalReservasi = tanggalReservasi;
+    }
+
+    public void setJamReservasi(LocalTime jamReservasi) {
+        this.jamReservasi = jamReservasi;
     }
 }

@@ -38,8 +38,12 @@ public class ReservasiController {
     public List<Reservasi> getReservasiByUserId(int idUser) throws SQLException {
         return reservasiService.getReservasiByUserId(idUser);
     }
-    
-    public List<ReservasiView> getReservasiViewByUserId(int idUser) throws SQLException{
+
+    public List<ReservasiView> getReservasiViewByUserId(int idUser) throws SQLException {
         return reservasiService.getReservasiViewByUserId(idUser);
+    }
+
+    public boolean rescheduleReservasi(int idReservasi, LocalDate tanggalBaru, LocalTime jamBaru) throws SQLException {
+        return reservasiService.rescheduleReservasi(idReservasi, tanggalBaru, jamBaru);
     }
 }

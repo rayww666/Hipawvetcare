@@ -42,14 +42,20 @@ public class ReservasiService implements IReservasiService {
         );
         return reservasiRepository.createReservasi(reservasi);
     }
-    
+
     @Override
-    public List<Reservasi> getReservasiByUserId(int idUser) throws SQLException{
+    public List<Reservasi> getReservasiByUserId(int idUser) throws SQLException {
         return reservasiRepository.getReservasiByUserId(idUser);
     }
-    
+
     @Override
-    public List<ReservasiView> getReservasiViewByUserId(int idUser) throws SQLException{
+    public List<ReservasiView> getReservasiViewByUserId(int idUser) throws SQLException {
         return reservasiRepository.getReservasiViewByUserId(idUser);
     }
+
+    @Override
+    public boolean rescheduleReservasi(int idReservasi, LocalDate tanggalBaru, LocalTime jamBaru) throws SQLException {
+        return reservasiRepository.rescheduleReservasi(idReservasi, tanggalBaru, jamBaru);
+    }
+
 }
