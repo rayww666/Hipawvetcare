@@ -13,7 +13,9 @@ import com.mycompany.hipawvetcare.repository.AntreanRepository;
 import com.mycompany.hipawvetcare.repository.BarangRepository;
 import com.mycompany.hipawvetcare.repository.IAntreanRepository;
 import com.mycompany.hipawvetcare.repository.IBarangRepository;
+import com.mycompany.hipawvetcare.repository.IPenyelesaianRepository;
 import com.mycompany.hipawvetcare.repository.IResepRepository;
+import com.mycompany.hipawvetcare.repository.PenyelesaianRepository;
 import com.mycompany.hipawvetcare.repository.RekamMedisRepository;
 import com.mycompany.hipawvetcare.repository.ResepRepository;
 import com.mycompany.hipawvetcare.service.AgendaAntreanService;
@@ -46,6 +48,7 @@ public class DokterDashboardFactory {
 
         IBarangRepository barangRepository = new BarangRepository(db);
         IResepRepository resepRepository = new ResepRepository(db);
+        IPenyelesaianRepository penyelesaianRepository = new PenyelesaianRepository(db);
 
         IIntegrationClient integrationClient
                 = new IntegrationClient(antreanRepository, barangRepository);
@@ -53,7 +56,8 @@ public class DokterDashboardFactory {
                 integrationClient, rekamMedisRepository, Clock.systemDefaultZone());
 
         IRiwayatMedisService riwayatMedisService = new RiwayatMedisService(rekamMedisRepository);
-        IRekamMedisService rekamMedisService = new RekamMedisService(rekamMedisRepository);
+        IRekamMedisService rekamMedisService = new RekamMedisService(
+                rekamMedisRepository, penyelesaianRepository, Clock.systemDefaultZone());
         IResepService resepService
                 = new ResepService(resepRepository, rekamMedisRepository, integrationClient);
 

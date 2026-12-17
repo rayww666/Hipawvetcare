@@ -5,6 +5,7 @@
 package com.mycompany.hipawvetcare.view;
 
 import com.mycompany.hipawvetcare.controller.PemeriksaanController;
+import java.util.function.Consumer;
 import com.mycompany.hipawvetcare.model.Barang;
 import com.mycompany.hipawvetcare.model.DataFormItemResep;
 import com.mycompany.hipawvetcare.model.DetailPasien;
@@ -37,6 +38,8 @@ public class FormResepPage extends javax.swing.JPanel {
     private int idRekamMedisAktif;
     private List<Barang> hasilPencarian = List.of();
     private Runnable onKembali = () -> { };
+    private DetailPasien pasienAktif;
+    private Consumer<DetailPasien> onSelesaiInput = pasien -> { };
     private DefaultTableModel modelObat;
     private DefaultTableModel modelItemResep;
 
@@ -70,6 +73,7 @@ public class FormResepPage extends javax.swing.JPanel {
     public void bukaFormResep(int idRekamMedis, DetailPasien pasien) {
         idRekamMedisAktif = idRekamMedis;
         Hewan hewan = pasien.getHewan();
+        pasienAktif = pasien;
         lblPasien.setText(hewan.getNama() + " (" + hewan.getJenis() + "), pemilik "
                 + pasien.getAgenda().getNamaPemilik());
         tfCariObat.setText("");
@@ -130,13 +134,16 @@ public class FormResepPage extends javax.swing.JPanel {
             tampilkanError(e.getMessage());
         }
     }
+    
+    public void setOnSelesaiInput(Consumer<DetailPasien> onSelesaiInput) {
+        this.onSelesaiInput = onSelesaiInput;
+    }
 
     private void selesaiInput() {
         try {
             Optional<Resep> resep = controller.selesaiInput(idRekamMedisAktif, petugas);
             if (resep.isPresent()) {
-                notifikasiBerhasil(resep.get().getItems().size());
-                onKembali.run();
+                onSelesaiInput.accept(pasienAktif);
             } else {
                 pesanTidakBisaDibuka();
             }
@@ -182,12 +189,6 @@ public class FormResepPage extends javax.swing.JPanel {
                 "Isian Belum Lengkap", JOptionPane.WARNING_MESSAGE);
     }
 
-    private void notifikasiBerhasil(int jumlahItem) {
-        String pesan = jumlahItem == 0
-                ? "Resep kosong: tidak ada obat yang dicatat."
-                : "Resep tersimpan dengan " + jumlahItem + " item obat.";
-        JOptionPane.showMessageDialog(this, pesan, "Resep", JOptionPane.INFORMATION_MESSAGE);
-    }
 
     private void pesanTidakBisaDibuka() {
         JOptionPane.showMessageDialog(this,

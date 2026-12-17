@@ -22,4 +22,6 @@ public interface IRekamMedisService {
 
     boolean simpanDraf(int idReservasi, int idTenagaMedis, DataFormRekamMedis dataForm)
             throws SQLException;
+    
+    List<String> kunci(int idRekamMedis, int idTenagaMedis) throws SQLException;
 }

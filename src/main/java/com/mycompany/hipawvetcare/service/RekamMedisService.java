@@ -6,8 +6,11 @@ package com.mycompany.hipawvetcare.service;
 
 import com.mycompany.hipawvetcare.model.DataFormRekamMedis;
 import com.mycompany.hipawvetcare.model.RekamMedis;
+import com.mycompany.hipawvetcare.repository.IPenyelesaianRepository;
 import com.mycompany.hipawvetcare.repository.IRekamMedisRepository;
 import java.sql.SQLException;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -24,9 +27,14 @@ public class RekamMedisService implements IRekamMedisService {
     private static final String POLA_BERAT_BADAN = "\\d{1,4}([.,]\\d{1,2})?";
 
     private final IRekamMedisRepository rekamMedisRepository;
+    private final IPenyelesaianRepository penyelesaianRepository;
+    private final Clock clock;
 
-    public RekamMedisService(IRekamMedisRepository rekamMedisRepository) {
+    public RekamMedisService(IRekamMedisRepository rekamMedisRepository,
+            IPenyelesaianRepository penyelesaianRepository, Clock clock) {
         this.rekamMedisRepository = rekamMedisRepository;
+        this.penyelesaianRepository = penyelesaianRepository;
+        this.clock = clock;
     }
 
     @Override
@@ -71,6 +79,26 @@ public class RekamMedisService implements IRekamMedisService {
                 dataForm.getDiagnosis().trim(),
                 kosong(dataForm.getCatatanTindakan()) ? null : dataForm.getCatatanTindakan().trim());
         return rekamMedisRepository.updateIsian(rekamMedis);
+    }
+
+    @Override
+    public List<String> kunci(int idRekamMedis, int idTenagaMedis) throws SQLException {
+        Optional<RekamMedis> draf = rekamMedisRepository.findById(idRekamMedis)
+                .filter(rekamMedis -> rekamMedis.getIdTenagaMedis() == idTenagaMedis)
+                .filter(rekamMedis -> !rekamMedis.isTerkunci());
+        if (draf.isEmpty()) {
+            return List.of("Pemeriksaan tidak dapat diselesaikan. Rekam medis sudah dikunci atau bukan milik Anda.");
+        }
+        RekamMedis rekamMedis = draf.get();
+        if (!rekamMedis.validasiKelengkapan()) {
+            return List.of("Rekam medis belum lengkap. Berat badan, hasil pemeriksaan, dan diagnosis wajib diisi.");
+        }
+        rekamMedis.kunci(LocalDateTime.now(clock));
+        if (!penyelesaianRepository.selesaikanPemeriksaan(rekamMedis)) {
+            return List.of("Pemeriksaan gagal diselesaikan. Reservasi sudah dibatalkan atau selesai, "
+                    + "atau rekam medis sudah berubah. Tidak ada data yang diubah.");
+        }
+        return List.of();
     }
 
     private Optional<Double> parseBeratBadan(String teks) {

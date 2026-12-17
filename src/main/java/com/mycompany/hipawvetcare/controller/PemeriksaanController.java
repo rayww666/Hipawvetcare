@@ -10,6 +10,7 @@ import com.mycompany.hipawvetcare.model.DataFormItemResep;
 import com.mycompany.hipawvetcare.model.DataFormRekamMedis;
 import com.mycompany.hipawvetcare.model.DetailPasien;
 import com.mycompany.hipawvetcare.model.RekamMedis;
+import com.mycompany.hipawvetcare.model.RingkasanPemeriksaan;
 import com.mycompany.hipawvetcare.model.Resep;
 import com.mycompany.hipawvetcare.model.RiwayatKunjungan;
 import com.mycompany.hipawvetcare.model.User;
@@ -73,7 +74,6 @@ public class PemeriksaanController {
         return rekamMedisService.validasiKelengkapan(dataForm);
     }
 
-
     public boolean simpanRekamMedis(int idReservasi, DataFormRekamMedis dataForm, User petugas)
             throws SQLException {
         pastikanDiizinkan(petugas);
@@ -99,6 +99,25 @@ public class PemeriksaanController {
     public Optional<Resep> selesaiInput(int idRekamMedis, User petugas) throws SQLException {
         pastikanDiizinkan(petugas);
         return resepService.tutupResep(idRekamMedis, petugas.getIdUser());
+    }
+
+    public Optional<RingkasanPemeriksaan> bukaRingkasan(int idReservasi, User petugas)
+            throws SQLException {
+        pastikanDiizinkan(petugas);
+        Optional<RekamMedis> rekamMedis
+                = rekamMedisService.siapkanForm(idReservasi, petugas.getIdUser());
+        if (rekamMedis.isEmpty()) {
+            return Optional.empty();
+        }
+        int idRekamMedis = rekamMedis.get().getIdRekamMedis();
+        Resep resep = resepService.tutupResep(idRekamMedis, petugas.getIdUser())
+                .orElseGet(() -> new Resep(0, idRekamMedis));
+        return Optional.of(new RingkasanPemeriksaan(rekamMedis.get(), resep));
+    }
+
+    public List<String> selesaiPeriksa(int idRekamMedis, User petugas) throws SQLException {
+        pastikanDiizinkan(petugas);
+        return rekamMedisService.kunci(idRekamMedis, petugas.getIdUser());
     }
 
     private void pastikanDiizinkan(User petugas) {

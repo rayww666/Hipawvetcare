@@ -27,12 +27,14 @@ public class DokterFrame extends javax.swing.JFrame {
     private static final String KARTU_RIWAYAT = "riwayat";
     private static final String KARTU_REKAM_MEDIS = "rekam-medis";
     private static final String KARTU_RESEP = "resep";
+    private static final String KARTU_SELESAI = "selesai";
     
     private RiwayatMedisPage riwayatMedisPage;
     private final AuthController authController;
     private final AgendaPage agendaPage;
     private FormRekamMedisPage formRekamMedisPage;
     private final FormResepPage formResepPage;
+    private SelesaiPeriksaPage selesaiPeriksaPage;
 
     public DokterFrame(AuthController authController,
             PemeriksaanController pemeriksaanController, User petugas) {
@@ -63,6 +65,11 @@ public class DokterFrame extends javax.swing.JFrame {
         formRekamMedisPage.setOnKembali(this::tampilkanAgenda);
         formRekamMedisPage.setOnLanjutResep(this::tampilkanFormResep);
         formResepPage.setOnKembali(this::kembaliKeFormRekamMedis);
+        selesaiPeriksaPage = new SelesaiPeriksaPage(pemeriksaanController, petugas);
+        contentPanel.add(selesaiPeriksaPage, KARTU_SELESAI);
+        formResepPage.setOnSelesaiInput(this::tampilkanSelesaiPeriksa);   
+        selesaiPeriksaPage.setOnKembali(this::kembaliKeFormResep);        
+        selesaiPeriksaPage.setOnSelesai(this::tampilkanAgenda);
 
         tampilkanAgenda();
     }
@@ -84,6 +91,15 @@ public class DokterFrame extends javax.swing.JFrame {
 
     private void kembaliKeFormRekamMedis() {
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, KARTU_REKAM_MEDIS);
+    }
+    
+    private void tampilkanSelesaiPeriksa(DetailPasien pasien) {
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, KARTU_SELESAI);
+        selesaiPeriksaPage.bukaRingkasan(pasien);
+    }
+
+    private void kembaliKeFormResep() {
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, KARTU_RESEP);
     }
 
     /**
