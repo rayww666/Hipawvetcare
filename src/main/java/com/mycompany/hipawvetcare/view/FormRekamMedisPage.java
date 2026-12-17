@@ -14,6 +14,7 @@ import java.sql.SQLException;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import javax.swing.JOptionPane;
 
 /**
@@ -27,8 +28,10 @@ public class FormRekamMedisPage extends javax.swing.JPanel {
     private final PemeriksaanController controller;
     private final User petugas;
     private DetailPasien pasienAktif;
+    private RekamMedis rekamMedisAktif;
     private Runnable onKembali = () -> { };
-    
+    private BiConsumer<DetailPasien, RekamMedis> onLanjutResep = (pasien, rekamMedis) -> { };
+
     /**
      * Creates new form FormRekamMedisPage
      */
@@ -42,8 +45,13 @@ public class FormRekamMedisPage extends javax.swing.JPanel {
         this.onKembali = onKembali;
     }
     
+    public void setOnLanjutResep(BiConsumer<DetailPasien, RekamMedis> onLanjutResep) {
+        this.onLanjutResep = onLanjutResep;
+    }
+    
     public void mulaiPeriksa(DetailPasien pasien) {
         pasienAktif = pasien;
+        btnLanjutResep.setEnabled(false);
         Hewan hewan = pasien.getHewan();
         lblPasien.setText(hewan.getNama() + " (" + hewan.getJenis() + "), pemilik "
                 + pasien.getAgenda().getNamaPemilik());
@@ -78,6 +86,7 @@ public class FormRekamMedisPage extends javax.swing.JPanel {
                     pasienAktif.getAgenda().getIdReservasi(), dataForm, petugas);
             if (tersimpan) {
                 notifikasiBerhasil();
+                btnLanjutResep.setEnabled(true);
             } else {
                 pesanGagalSimpan();
             }
@@ -89,6 +98,7 @@ public class FormRekamMedisPage extends javax.swing.JPanel {
     }
 
     private void tampilkanForm(RekamMedis rekamMedis) {
+        rekamMedisAktif = rekamMedis;
         lblStatusRekam.setText("Status: " + rekamMedis.getStatusRekam()
                 + " | Mulai: " + FORMAT_WAKTU.format(rekamMedis.getWaktuMulai()));
         Double beratBadan = rekamMedis.getBeratBadan();
@@ -96,6 +106,15 @@ public class FormRekamMedisPage extends javax.swing.JPanel {
         taHasilPemeriksaan.setText(atauKosong(rekamMedis.getHasilPemeriksaan()));
         taDiagnosis.setText(atauKosong(rekamMedis.getDiagnosis()));
         taCatatanTindakan.setText(atauKosong(rekamMedis.getCatatanTindakan()));
+        btnLanjutResep.setEnabled(draftLengkap(rekamMedis));
+    }
+    
+    private boolean draftLengkap(RekamMedis rekamMedis) {
+    return rekamMedis.getBeratBadan() != null
+            && rekamMedis.getHasilPemeriksaan() != null
+            && !rekamMedis.getHasilPemeriksaan().isBlank()
+            && rekamMedis.getDiagnosis() != null
+            && !rekamMedis.getDiagnosis().isBlank();
     }
     
      private void pesanKesalahan(List<String> kesalahan) {
@@ -163,6 +182,7 @@ public class FormRekamMedisPage extends javax.swing.JPanel {
         taCatatanTindakan = new javax.swing.JTextArea();
         panelSimpan = new javax.swing.JPanel();
         btnSimpanDraf = new javax.swing.JButton();
+        btnLanjutResep = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout(10, 10));
 
@@ -271,6 +291,11 @@ public class FormRekamMedisPage extends javax.swing.JPanel {
         btnSimpanDraf.addActionListener(this::btnSimpanDrafActionPerformed);
         panelSimpan.add(btnSimpanDraf);
 
+        btnLanjutResep.setText("Lanjut ke Resep");
+        btnLanjutResep.setEnabled(false);
+        btnLanjutResep.addActionListener(this::btnLanjutResepActionPerformed);
+        panelSimpan.add(btnLanjutResep);
+
         add(panelSimpan, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
@@ -288,9 +313,15 @@ public class FormRekamMedisPage extends javax.swing.JPanel {
         onKembali.run();
     }//GEN-LAST:event_btnKembaliActionPerformed
 
+    private void btnLanjutResepActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLanjutResepActionPerformed
+        // TODO add your handling code here:
+       onLanjutResep.accept(pasienAktif, rekamMedisAktif);
+    }//GEN-LAST:event_btnLanjutResepActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnKembali;
+    private javax.swing.JButton btnLanjutResep;
     private javax.swing.JButton btnSimpanDraf;
     private javax.swing.JPanel header;
     private javax.swing.JPanel judul;

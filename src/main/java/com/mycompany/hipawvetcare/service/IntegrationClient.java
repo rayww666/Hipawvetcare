@@ -5,11 +5,13 @@
 package com.mycompany.hipawvetcare.service;
 
 import com.mycompany.hipawvetcare.model.AgendaItem;
+import com.mycompany.hipawvetcare.model.Barang;
 import com.mycompany.hipawvetcare.model.DetailPasien;
 import com.mycompany.hipawvetcare.model.Hewan;
 import com.mycompany.hipawvetcare.model.Role;
 import com.mycompany.hipawvetcare.model.User;
 import com.mycompany.hipawvetcare.repository.IAntreanRepository;
+import com.mycompany.hipawvetcare.repository.IBarangRepository;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
@@ -22,9 +24,12 @@ import java.util.Optional;
 public class IntegrationClient implements IIntegrationClient {
 
     private final IAntreanRepository antreanRepository;
+    private final IBarangRepository barangRepository;
 
-    public IntegrationClient(IAntreanRepository antreanRepository) {
+    public IntegrationClient(IAntreanRepository antreanRepository,
+            IBarangRepository barangRepository) {
         this.antreanRepository = antreanRepository;
+        this.barangRepository = barangRepository;
     }
 
     @Override
@@ -36,6 +41,16 @@ public class IntegrationClient implements IIntegrationClient {
     @Override
     public List<AgendaItem> getAntrean(LocalDate tanggal) throws SQLException {
         return antreanRepository.getAntrean(tanggal);
+    }
+
+    @Override
+    public List<Barang> getDaftarObat(String kata) throws SQLException {
+        return barangRepository.getDaftarObat(kata);
+    }
+
+    @Override
+    public Optional<Barang> getObat(int idBarang) throws SQLException {
+        return barangRepository.findObatById(idBarang);
     }
 
     @Override

@@ -9,6 +9,8 @@ import com.mycompany.hipawvetcare.controller.PemeriksaanController;
 import com.mycompany.hipawvetcare.model.Role;
 import com.mycompany.hipawvetcare.model.User;
 import com.mycompany.hipawvetcare.model.DetailPasien;
+import com.mycompany.hipawvetcare.model.RekamMedis;
+
 
 /**
  *
@@ -24,11 +26,13 @@ public class DokterFrame extends javax.swing.JFrame {
     private static final String KARTU_AGENDA = "agenda";
     private static final String KARTU_RIWAYAT = "riwayat";
     private static final String KARTU_REKAM_MEDIS = "rekam-medis";
+    private static final String KARTU_RESEP = "resep";
     
     private RiwayatMedisPage riwayatMedisPage;
     private final AuthController authController;
     private final AgendaPage agendaPage;
     private FormRekamMedisPage formRekamMedisPage;
+    private final FormResepPage formResepPage;
 
     public DokterFrame(AuthController authController,
             PemeriksaanController pemeriksaanController, User petugas) {
@@ -54,7 +58,11 @@ public class DokterFrame extends javax.swing.JFrame {
         riwayatMedisPage.setOnKembali(this::tampilkanAgenda);
 
         riwayatMedisPage.setOnMulaiPemeriksaan(this::tampilkanFormRekamMedis);
+        formResepPage = new FormResepPage(pemeriksaanController, petugas);
+        contentPanel.add(formResepPage, KARTU_RESEP);
         formRekamMedisPage.setOnKembali(this::tampilkanAgenda);
+        formRekamMedisPage.setOnLanjutResep(this::tampilkanFormResep);
+        formResepPage.setOnKembali(this::kembaliKeFormRekamMedis);
 
         tampilkanAgenda();
     }
@@ -67,6 +75,15 @@ public class DokterFrame extends javax.swing.JFrame {
     private void tampilkanFormRekamMedis(DetailPasien pasien) {
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, KARTU_REKAM_MEDIS);
         formRekamMedisPage.mulaiPeriksa(pasien);
+    }
+    
+    private void tampilkanFormResep(DetailPasien pasien, RekamMedis rekamMedis) {
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, KARTU_RESEP);
+        formResepPage.bukaFormResep(rekamMedis.getIdRekamMedis(), pasien);
+    }
+
+    private void kembaliKeFormRekamMedis() {
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, KARTU_REKAM_MEDIS);
     }
 
     /**

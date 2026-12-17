@@ -16,8 +16,9 @@ import java.util.Optional;
  *
  * @author syahrilfarhan
  */
-public interface IIntegrationClient {
-     /** Dokter dan paramedis boleh mengakses modul pemeriksaan. */
+public interface IIntegrationClient extends IInventarisClient {
+
+    /** Dokter dan paramedis boleh mengakses modul pemeriksaan. */
     boolean cekHakAkses(User petugas);
 
     List<AgendaItem> getAntrean(LocalDate tanggal) throws SQLException;

@@ -9,19 +9,27 @@ package com.mycompany.hipawvetcare.model;
  * @author syahrilfarhan
  */
 public class ItemResep {
-     private final int idItemResep;
+    private final int idItemResep;
     private final int idResep;
     private final TipeItemResep tipe;
     private final int idBarang;
+    private final String namaBarang;
     private final double jumlah;
     private final String dosisAturanPakai;
 
     public ItemResep(int idItemResep, int idResep, TipeItemResep tipe,
             int idBarang, double jumlah, String dosisAturanPakai) {
+        this(idItemResep, idResep, tipe, idBarang, null, jumlah, dosisAturanPakai);
+    }
+
+    /** Dengan nama obat (hasil join ke tabel barang, hanya untuk tampilan). */
+    public ItemResep(int idItemResep, int idResep, TipeItemResep tipe,
+            int idBarang, String namaBarang, double jumlah, String dosisAturanPakai) {
         this.idItemResep = idItemResep;
         this.idResep = idResep;
         this.tipe = tipe;
         this.idBarang = idBarang;
+        this.namaBarang = namaBarang;
         this.jumlah = jumlah;
         this.dosisAturanPakai = dosisAturanPakai;
     }
@@ -51,6 +59,11 @@ public class ItemResep {
         return idBarang;
     }
 
+    /** Nama obat; null jika item dibuat tanpa join. */
+    public String getNamaBarang() {
+        return namaBarang;
+    }
+
     public double getJumlah() {
         return jumlah;
     }
@@ -58,4 +71,5 @@ public class ItemResep {
     public String getDosisAturanPakai() {
         return dosisAturanPakai;
     }
+
 }

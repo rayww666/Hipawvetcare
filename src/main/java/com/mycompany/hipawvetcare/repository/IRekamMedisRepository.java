@@ -15,6 +15,8 @@ import java.util.Optional;
 public interface IRekamMedisRepository {
 
     Optional<RekamMedis> findByIdReservasi(int idReservasi) throws SQLException;
+    
+    Optional<RekamMedis> findById(int idRekamMedis) throws SQLException;
 
     /**
      * Menyimpan rekam medis kosong berstatus DRAF.

@@ -58,6 +58,18 @@ public class RekamMedisRepository implements IRekamMedisRepository, IRiwayatMedi
     }
 
     @Override
+    public Optional<RekamMedis> findById(int idRekamMedis) throws SQLException {
+        String sql = "SELECT * FROM rekam_medis WHERE idRekamMedis = ?";
+        try (Connection conn = db.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, idRekamMedis);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() ? Optional.of(mapRekamMedis(rs)) : Optional.empty();
+            }
+        }
+    }
+
+    @Override
     public boolean buatDraf(RekamMedis rekamMedis) throws SQLException {
         String sql = "INSERT INTO rekam_medis (idReservasi, idTenagaMedis, waktuMulai, statusRekam) "
                 + "VALUES (?, ?, ?, ?)";

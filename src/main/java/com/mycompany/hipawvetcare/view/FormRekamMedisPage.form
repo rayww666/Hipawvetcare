@@ -294,6 +294,15 @@
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnSimpanDrafActionPerformed"/>
           </Events>
         </Component>
+        <Component class="javax.swing.JButton" name="btnLanjutResep">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Lanjut ke Resep"/>
+            <Property name="enabled" type="boolean" value="false"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnLanjutResepActionPerformed"/>
+          </Events>
+        </Component>
       </SubComponents>
     </Container>
   </SubComponents>
