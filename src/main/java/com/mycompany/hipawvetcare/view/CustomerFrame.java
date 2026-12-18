@@ -4,7 +4,6 @@
  */
 package com.mycompany.hipawvetcare.view;
 
-import com.mycompany.hipawvetcare.controller.AuthController;
 import com.mycompany.hipawvetcare.controller.HewanController;
 import com.mycompany.hipawvetcare.controller.LayananController;
 import com.mycompany.hipawvetcare.controller.ReservasiController;
@@ -28,52 +27,55 @@ import java.time.ZoneId;
  */
 public class CustomerFrame extends javax.swing.JFrame {
 
-    private final AuthController authController;
     private final HewanController hewanController;
     private final LayananController layananController;
     private final ReservasiController reservasiController;
     private final CardLayout cardLayout;
     private final User currentUser;
-
-    ;
+    private List<ReservasiView> reservasiList;
+    private final LoginFrame logout;
 
     /**
      * Creates new form CustomerFrame
      *
-     * @param authController
      * @param hewanController
      * @param layananController
      * @param reservasiController
      * @param user
+     * @param logout
      */
-    public CustomerFrame(AuthController authController, HewanController hewanController,
-            LayananController layananController, ReservasiController reservasiController, User user) {
+    public CustomerFrame(
+            HewanController hewanController,
+            LayananController layananController,
+            ReservasiController reservasiController,
+            User user,
+            LoginFrame logout) {
 
-        this.authController = authController;
         this.hewanController = hewanController;
         this.layananController = layananController;
         this.reservasiController = reservasiController;
         this.currentUser = user;
+        this.logout = logout;
 
         initComponents();
 
         cardLayout = (CardLayout) ContentPanel.getLayout();
         cardLayout.show(ContentPanel, "home");
 
-        for (int hour = 0; hour < 24; hour++) {
-            cbTime.addItem(String.format("%02d:00", hour));
-
-            if (hour < 24) {
-                cbTime.addItem(String.format("%02d:30", hour));
-            }
-        }
-
+        loadTimeOptions();
         loadHewanTable();
         loadHewanComboBox();
         loadLayananComboBox();
         loadReservasiTable();
 
         setLocationRelativeTo(null);
+    }
+
+    private void loadTimeOptions() {
+        for (int hour = 0; hour < 24; hour++) {
+            cbTime.addItem(String.format("%02d:00", hour));
+            cbTime.addItem(String.format("%02d:30", hour));
+        }
     }
 
     private void loadHewanTable() {
@@ -101,7 +103,7 @@ public class CustomerFrame extends javax.swing.JFrame {
 
     private void loadReservasiTable() {
         try {
-            List<ReservasiView> reservasiList = reservasiController.getReservasiViewByUserId(currentUser.getIdUser());
+            reservasiList = reservasiController.getReservasiViewByUserId(currentUser.getIdUser());
 
             DefaultTableModel model
                     = (DefaultTableModel) tblReservasi.getModel();
@@ -175,6 +177,7 @@ public class CustomerFrame extends javax.swing.JFrame {
         jLabel2 = new javax.swing.JLabel();
         tfSearchReservasi = new javax.swing.JTextField();
         jLabel16 = new javax.swing.JLabel();
+        btnEditReservation = new javax.swing.JButton();
         JadwalDokterPanel = new javax.swing.JPanel();
         jScrollPane2 = new javax.swing.JScrollPane();
         tblJadwalDokter = new javax.swing.JTable();
@@ -287,39 +290,50 @@ public class CustomerFrame extends javax.swing.JFrame {
         jLabel16.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel16.setText("Active Reservation :");
 
+        btnEditReservation.setText("Edit");
+        btnEditReservation.addActionListener(this::btnEditReservationActionPerformed);
+
         javax.swing.GroupLayout HomePanelLayout = new javax.swing.GroupLayout(HomePanel);
         HomePanel.setLayout(HomePanelLayout);
         HomePanelLayout.setHorizontalGroup(
             HomePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(HomePanelLayout.createSequentialGroup()
-                .addGap(148, 148, 148)
-                .addComponent(jLabel1)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addGroup(HomePanelLayout.createSequentialGroup()
-                .addGap(12, 12, 12)
                 .addGroup(HomePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane1)
                     .addGroup(HomePanelLayout.createSequentialGroup()
-                        .addComponent(jLabel16)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jLabel2)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(tfSearchReservasi, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addContainerGap())))
+                        .addGroup(HomePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(HomePanelLayout.createSequentialGroup()
+                                .addGap(148, 148, 148)
+                                .addComponent(jLabel1))
+                            .addGroup(HomePanelLayout.createSequentialGroup()
+                                .addContainerGap()
+                                .addComponent(btnEditReservation)))
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addGroup(HomePanelLayout.createSequentialGroup()
+                        .addContainerGap()
+                        .addGroup(HomePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(HomePanelLayout.createSequentialGroup()
+                                .addComponent(jLabel16)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jLabel2)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(tfSearchReservasi, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                .addContainerGap())
         );
         HomePanelLayout.setVerticalGroup(
             HomePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, HomePanelLayout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jLabel1)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 157, Short.MAX_VALUE)
-                .addGroup(HomePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel16, javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(HomePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(jLabel2)
-                        .addComponent(tfSearchReservasi, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 128, Short.MAX_VALUE)
+                .addGroup(HomePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel16)
+                    .addComponent(tfSearchReservasi, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel2))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 190, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnEditReservation)
                 .addContainerGap())
         );
 
@@ -527,6 +541,7 @@ public class CustomerFrame extends javax.swing.JFrame {
         jLabel15.setText("Time :");
 
         cbTime.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] {}));
+        cbTime.addActionListener(this::cbTimeActionPerformed);
 
         btnCreateReservasi.setText("Create");
         btnCreateReservasi.addActionListener(this::btnCreateReservasiActionPerformed);
@@ -544,9 +559,9 @@ public class CustomerFrame extends javax.swing.JFrame {
                         .addGap(180, 180, 180)
                         .addComponent(jLabel12))
                     .addGroup(ReservasiPanelLayout.createSequentialGroup()
-                        .addGap(138, 138, 138)
+                        .addGap(164, 164, 164)
                         .addComponent(btnCreateReservasi)
-                        .addGap(18, 18, 18)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnClearReservasi))
                     .addGroup(ReservasiPanelLayout.createSequentialGroup()
                         .addGap(62, 62, 62)
@@ -607,8 +622,8 @@ public class CustomerFrame extends javax.swing.JFrame {
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
         // TODO add your handling code here:
-        LoginFrame loginFrame = new LoginFrame(authController);
-        loginFrame.setVisible(true);
+
+        logout.setVisible(true);
 
         this.dispose();
     }//GEN-LAST:event_btnLogoutActionPerformed
@@ -681,6 +696,8 @@ public class CustomerFrame extends javax.swing.JFrame {
                 cbLayanan.setSelectedIndex(-1);
                 cbTime.setSelectedIndex(-1);
                 cbDate.setDate(null);
+
+                loadReservasiTable();
             }
 
         } catch (SQLException e) {
@@ -803,6 +820,35 @@ public class CustomerFrame extends javax.swing.JFrame {
         cbDate.setDate(null);
     }//GEN-LAST:event_btnClearReservasiActionPerformed
 
+    private void btnEditReservationActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditReservationActionPerformed
+        // TODO add your handling code here:
+        int selectedRow = tblReservasi.getSelectedRow();
+
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(this, "Select a reservation first.");
+            return;
+        }
+
+        ReservasiView selectedReservasi = reservasiList.get(
+                tblReservasi.convertRowIndexToModel(selectedRow)
+        );
+
+        RescheduleDialog rescheduleDialog = new RescheduleDialog(
+                this,
+                true,
+                selectedReservasi,
+                reservasiController
+        );
+        
+        rescheduleDialog.setVisible(true);
+
+        loadReservasiTable();
+    }//GEN-LAST:event_btnEditReservationActionPerformed
+
+    private void cbTimeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cbTimeActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cbTimeActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel ContentPanel;
     private javax.swing.JPanel HewanPanel;
@@ -814,6 +860,7 @@ public class CustomerFrame extends javax.swing.JFrame {
     private javax.swing.JButton btnClearHewan;
     private javax.swing.JButton btnClearReservasi;
     private javax.swing.JButton btnCreateReservasi;
+    private javax.swing.JButton btnEditReservation;
     private javax.swing.JButton btnHewan;
     private javax.swing.JButton btnHome;
     private javax.swing.JButton btnJadwalDokter;

@@ -55,4 +55,16 @@ public class AuthService implements IAuthService {
 
         return user;
     }
+
+    @Override
+    public User findByEmail(String email) throws SQLException {
+
+        return userRepository.findByEmail(email);
+    }
+
+    @Override
+    public boolean resetPassword(int idUser, String password) throws SQLException {
+
+        return userRepository.resetPassword(idUser, password);
+    }
 }

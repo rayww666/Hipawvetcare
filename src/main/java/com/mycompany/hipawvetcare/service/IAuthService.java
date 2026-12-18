@@ -16,4 +16,8 @@ public interface IAuthService {
     boolean register(String name, String username, String email, String password) throws SQLException;
 
     User login(String username, String password) throws SQLException;
+    
+    User findByEmail(String email) throws SQLException;
+    
+    boolean resetPassword(int idUser, String password) throws SQLException;
 }

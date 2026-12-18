@@ -23,14 +23,14 @@ public class Reservasi {
     private StatusReservasi statusReservasi;
     private final LocalDateTime tanggalDibuat;
 
-    public Reservasi(int idReservasi, int idUser, int idHewam,
+    public Reservasi(int idReservasi, int idUser, int idHewan,
             int idLayanan, LocalDate tanggalReservasi,
             LocalTime jamReservasi, StatusReservasi statusReservasi,
             LocalDateTime tanggalDibuat) {
 
         this.idReservasi = idReservasi;
         this.idUser = idUser;
-        this.idHewan = idHewam;
+        this.idHewan = idHewan;
         this.idLayanan = idLayanan;
         this.tanggalReservasi = tanggalReservasi;
         this.jamReservasi = jamReservasi;

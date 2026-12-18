@@ -35,7 +35,8 @@ public class DashboardFactory {
 
     public static JFrame createDashboard(
             User user,
-            AuthController authController) {
+            AuthController authController,
+            LoginFrame login) {
 
         switch (user.getRole()) {
 
@@ -62,11 +63,11 @@ public class DashboardFactory {
                         = new ReservasiController(reservasiService);
 
                 return new CustomerFrame(
-                        authController,
                         hewanController,
                         layananController,
                         reservasiController,
-                        user
+                        user,
+                        login
                 );
             }
             

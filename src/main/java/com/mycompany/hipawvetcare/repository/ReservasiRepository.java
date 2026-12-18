@@ -9,6 +9,8 @@ import com.mycompany.hipawvetcare.model.Reservasi;
 import com.mycompany.hipawvetcare.model.StatusReservasi;
 import com.mycompany.hipawvetcare.model.ReservasiView;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.ArrayList;
 import java.sql.Connection;
@@ -73,40 +75,78 @@ public class ReservasiRepository implements IReservasiRepository {
 
         return reservasiList;
     }
-    
+
     @Override
     public List<ReservasiView> getReservasiViewByUserId(int idUser) throws SQLException {
 
-    String sql = "SELECT h.nama AS namaHewan, "
-            + "r.tanggalReservasi, r.jamReservasi, "
-            + "l.namaLayanan "
-            + "FROM reservasi r "
-            + "JOIN animals h ON r.idHewan = h.idHewan "
-            + "JOIN layanan l ON r.idLayanan = l.idLayanan "
-            + "WHERE r.idUser = ?";
+        String sql = "SELECT h.nama AS namaHewan, "
+                + "r.idReservasi, "
+                + "r.tanggalReservasi, r.jamReservasi, "
+                + "l.namaLayanan "
+                + "FROM reservasi r "
+                + "JOIN animals h ON r.idHewan = h.idHewan "
+                + "JOIN layanan l ON r.idLayanan = l.idLayanan "
+                + "WHERE r.idUser = ? "
+                + "AND r.statusReservasi != ?";
 
-    List<ReservasiView> reservasiList = new ArrayList<>();
+        List<ReservasiView> reservasiList = new ArrayList<>();
 
-    try (Connection conn = DatabaseConnection.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-        stmt.setInt(1, idUser);
+            stmt.setInt(1, idUser);
+            stmt.setString(2, StatusReservasi.DIBATALKAN.name());
 
-        try (ResultSet rs = stmt.executeQuery()) {
+            try (ResultSet rs = stmt.executeQuery()) {
 
-            while (rs.next()) {
-                ReservasiView reservasi = new ReservasiView(
-                        rs.getString("namaHewan"),
-                        rs.getDate("tanggalReservasi").toLocalDate(),
-                        rs.getTime("jamReservasi").toLocalTime(),
-                        rs.getString("namaLayanan")
-                );
+                while (rs.next()) {
+                    ReservasiView reservasi = new ReservasiView(
+                            rs.getInt("idReservasi"),
+                            rs.getString("namaHewan"),
+                            rs.getDate("tanggalReservasi").toLocalDate(),
+                            rs.getTime("jamReservasi").toLocalTime(),
+                            rs.getString("namaLayanan")
+                    );
 
-                reservasiList.add(reservasi);
+                    reservasiList.add(reservasi);
+                }
             }
+        }
+
+        return reservasiList;
+    }
+
+    @Override
+    public boolean rescheduleReservasi(int idReservasi, LocalDate tanggalBaru, LocalTime jamBaru) throws SQLException {
+        String sql = "UPDATE reservasi "
+                + "SET tanggalReservasi = ?, jamReservasi = ? "
+                + "WHERE idReservasi = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setDate(1, java.sql.Date.valueOf(tanggalBaru));
+            stmt.setTime(2, java.sql.Time.valueOf(jamBaru));
+            stmt.setInt(3, idReservasi);
+
+            int rowsUpdated = stmt.executeUpdate();
+
+            return rowsUpdated > 0;
         }
     }
 
-    return reservasiList;
-}
+    @Override
+    public boolean cancelReservation(int idReservasi) throws SQLException {
+        String sql = "UPDATE reservasi "
+                + "SET statusReservasi = ? "
+                + "WHERE idReservasi = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, StatusReservasi.DIBATALKAN.name());
+            stmt.setInt(2, idReservasi);
+
+            int rowsUpdated = stmt.executeUpdate();
+
+            return rowsUpdated > 0;
+        }
+    }
 }

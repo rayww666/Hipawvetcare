@@ -23,7 +23,7 @@ public class Main {
     public static void main(String[] args) {
 
         SwingUtilities.invokeLater(() -> {
-            
+
             // Authentication dependencies
             IUserRepository userRepository = new UserRepository();
             IAuthService authService = new AuthService(userRepository);

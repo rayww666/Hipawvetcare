@@ -19,8 +19,13 @@ import java.time.LocalTime;
 public interface IReservasiService {
 
     boolean createReservasi(int idUser, int idHewan, int idLayanan, LocalDate tanggalReservasi, LocalTime jamReservasi) throws SQLException;
-    
-    List<Reservasi> getReservasiByUserId(int idUser)throws SQLException;
-    
+
+    List<Reservasi> getReservasiByUserId(int idUser) throws SQLException;
+
     List<ReservasiView> getReservasiViewByUserId(int idUser) throws SQLException;
+
+    boolean rescheduleReservasi(int idReservasi, LocalDate tanggalBaru, LocalTime jamBaru) throws SQLException;
+    
+    boolean cancelReservation(int idReservasi) throws SQLException;
+
 }
