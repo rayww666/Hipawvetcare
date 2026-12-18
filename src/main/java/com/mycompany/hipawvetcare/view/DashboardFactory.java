@@ -69,6 +69,10 @@ public class DashboardFactory {
                         user
                 );
             }
+            
+            case DOKTER, PARAMEDIC -> {
+                return DokterDashboardFactory.createDashboard(user, authController);
+            }
 
             default ->
                 throw new IllegalArgumentException(
