@@ -12,10 +12,12 @@ import java.sql.SQLException;
  * @author Ray Wishnu
  */
 public interface IUserRepository {
-    
+
     boolean registerUser(User user) throws SQLException;
-    
+
     User findByUsername(String username) throws SQLException;
-    
+
     User findByEmail(String email) throws SQLException;
+
+    boolean resetPassword(int idUser, String password) throws SQLException;
 }

@@ -57,5 +57,10 @@ public class ReservasiService implements IReservasiService {
     public boolean rescheduleReservasi(int idReservasi, LocalDate tanggalBaru, LocalTime jamBaru) throws SQLException {
         return reservasiRepository.rescheduleReservasi(idReservasi, tanggalBaru, jamBaru);
     }
+    
+    @Override
+    public boolean cancelReservation(int idReservasi) throws SQLException {
+        return reservasiRepository.cancelReservation(idReservasi);
+    }
 
 }

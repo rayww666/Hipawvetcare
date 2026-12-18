@@ -33,4 +33,12 @@ public class AuthController {
     public User login(String username, String password) throws SQLException {
         return authService.login(username, password);
     }
+
+    public User findByEmail(String email) throws SQLException {
+        return authService.findByEmail(email);
+    }
+    
+    public boolean resetPassword(int idUser, String password) throws SQLException {
+        return authService.resetPassword(idUser, password);
+    }
 }

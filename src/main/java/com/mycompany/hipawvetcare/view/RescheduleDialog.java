@@ -52,6 +52,8 @@ public class RescheduleDialog extends javax.swing.JDialog {
 
         loadTimeOptions();
 
+        setLocationRelativeTo(null);
+
     }
 
     private void loadTimeOptions() {
@@ -119,6 +121,7 @@ public class RescheduleDialog extends javax.swing.JDialog {
         btnConfirmReschedule.addActionListener(this::btnConfirmRescheduleActionPerformed);
 
         btnCancelReservation.setText("Unreserve");
+        btnCancelReservation.addActionListener(this::btnCancelReservationActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -144,9 +147,9 @@ public class RescheduleDialog extends javax.swing.JDialog {
                         .addGap(150, 150, 150)
                         .addComponent(jLabel18))
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(112, 112, 112)
+                        .addGap(106, 106, 106)
                         .addComponent(btnConfirmReschedule)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnCancelReservation))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(21, 21, 21)
@@ -172,8 +175,8 @@ public class RescheduleDialog extends javax.swing.JDialog {
                     .addComponent(lblNamaHewan)
                     .addComponent(jLabel1))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblTanggal)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTanggal, javax.swing.GroupLayout.Alignment.TRAILING)
                     .addComponent(jLabel2))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -267,6 +270,42 @@ public class RescheduleDialog extends javax.swing.JDialog {
         }
 
     }//GEN-LAST:event_btnConfirmRescheduleActionPerformed
+
+    private void btnCancelReservationActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelReservationActionPerformed
+        // TODO add your handling code here:
+        try {
+            boolean success = reservasiController.cancelReservation(
+                    currentReservasi.getIdReservasi()
+            );
+
+            if (success) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Reservation successfully Cancelled!",
+                        "Success",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
+                this.dispose();
+
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Failed to cancel reservation.",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Database error: " + e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }//GEN-LAST:event_btnCancelReservationActionPerformed
 
     /**
      * @param args the command line arguments

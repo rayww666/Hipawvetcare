@@ -84,4 +84,21 @@ public class UserRepository implements IUserRepository {
 
         return null;
     }
+
+    @Override
+    public boolean resetPassword(int idUser, String password) throws SQLException {
+        String sql = "UPDATE users "
+                + "SET password = ? "
+                + "WHERE idUser = ? ";
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, password);
+            stmt.setInt(2, idUser);
+
+            int rowsUpdated = stmt.executeUpdate();
+
+            return rowsUpdated > 0;
+        }
+    }
 }

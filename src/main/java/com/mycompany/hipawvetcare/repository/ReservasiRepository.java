@@ -86,13 +86,15 @@ public class ReservasiRepository implements IReservasiRepository {
                 + "FROM reservasi r "
                 + "JOIN animals h ON r.idHewan = h.idHewan "
                 + "JOIN layanan l ON r.idLayanan = l.idLayanan "
-                + "WHERE r.idUser = ?";
+                + "WHERE r.idUser = ? "
+                + "AND r.statusReservasi != ?";
 
         List<ReservasiView> reservasiList = new ArrayList<>();
 
         try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, idUser);
+            stmt.setString(2, StatusReservasi.DIBATALKAN.name());
 
             try (ResultSet rs = stmt.executeQuery()) {
 
@@ -124,6 +126,23 @@ public class ReservasiRepository implements IReservasiRepository {
             stmt.setDate(1, java.sql.Date.valueOf(tanggalBaru));
             stmt.setTime(2, java.sql.Time.valueOf(jamBaru));
             stmt.setInt(3, idReservasi);
+
+            int rowsUpdated = stmt.executeUpdate();
+
+            return rowsUpdated > 0;
+        }
+    }
+
+    @Override
+    public boolean cancelReservation(int idReservasi) throws SQLException {
+        String sql = "UPDATE reservasi "
+                + "SET statusReservasi = ? "
+                + "WHERE idReservasi = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, StatusReservasi.DIBATALKAN.name());
+            stmt.setInt(2, idReservasi);
 
             int rowsUpdated = stmt.executeUpdate();
 

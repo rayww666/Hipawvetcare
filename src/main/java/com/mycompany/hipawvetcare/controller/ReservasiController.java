@@ -46,4 +46,8 @@ public class ReservasiController {
     public boolean rescheduleReservasi(int idReservasi, LocalDate tanggalBaru, LocalTime jamBaru) throws SQLException {
         return reservasiService.rescheduleReservasi(idReservasi, tanggalBaru, jamBaru);
     }
+
+    public boolean cancelReservation(int idReservasi) throws SQLException {
+        return reservasiService.cancelReservation(idReservasi);
+    }
 }

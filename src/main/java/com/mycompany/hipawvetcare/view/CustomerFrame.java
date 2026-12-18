@@ -4,7 +4,6 @@
  */
 package com.mycompany.hipawvetcare.view;
 
-import com.mycompany.hipawvetcare.controller.AuthController;
 import com.mycompany.hipawvetcare.controller.HewanController;
 import com.mycompany.hipawvetcare.controller.LayananController;
 import com.mycompany.hipawvetcare.controller.ReservasiController;
@@ -28,31 +27,35 @@ import java.time.ZoneId;
  */
 public class CustomerFrame extends javax.swing.JFrame {
 
-    private final AuthController authController;
     private final HewanController hewanController;
     private final LayananController layananController;
     private final ReservasiController reservasiController;
     private final CardLayout cardLayout;
     private final User currentUser;
     private List<ReservasiView> reservasiList;
+    private final LoginFrame logout;
 
     /**
      * Creates new form CustomerFrame
      *
-     * @param authController
      * @param hewanController
      * @param layananController
      * @param reservasiController
      * @param user
+     * @param logout
      */
-    public CustomerFrame(AuthController authController, HewanController hewanController,
-            LayananController layananController, ReservasiController reservasiController, User user) {
+    public CustomerFrame(
+            HewanController hewanController,
+            LayananController layananController,
+            ReservasiController reservasiController,
+            User user,
+            LoginFrame logout) {
 
-        this.authController = authController;
         this.hewanController = hewanController;
         this.layananController = layananController;
         this.reservasiController = reservasiController;
         this.currentUser = user;
+        this.logout = logout;
 
         initComponents();
 
@@ -619,8 +622,8 @@ public class CustomerFrame extends javax.swing.JFrame {
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
         // TODO add your handling code here:
-        LoginFrame loginFrame = new LoginFrame(authController);
-        loginFrame.setVisible(true);
+
+        logout.setVisible(true);
 
         this.dispose();
     }//GEN-LAST:event_btnLogoutActionPerformed
@@ -693,7 +696,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                 cbLayanan.setSelectedIndex(-1);
                 cbTime.setSelectedIndex(-1);
                 cbDate.setDate(null);
-                
+
                 loadReservasiTable();
             }
 
@@ -836,8 +839,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                 selectedReservasi,
                 reservasiController
         );
-
-        rescheduleDialog.setLocationRelativeTo(this);
+        
         rescheduleDialog.setVisible(true);
 
         loadReservasiTable();
