@@ -167,7 +167,7 @@ public class CustomerFrame extends javax.swing.JFrame {
         btnHome = new javax.swing.JButton();
         btnHewan = new javax.swing.JButton();
         btnReservasi = new javax.swing.JButton();
-        btnJadwalDokter = new javax.swing.JButton();
+        btnRiwayatKunjungan = new javax.swing.JButton();
         btnLogout = new javax.swing.JButton();
         ContentPanel = new javax.swing.JPanel();
         HomePanel = new javax.swing.JPanel();
@@ -178,14 +178,6 @@ public class CustomerFrame extends javax.swing.JFrame {
         tfSearchReservasi = new javax.swing.JTextField();
         jLabel16 = new javax.swing.JLabel();
         btnEditReservation = new javax.swing.JButton();
-        JadwalDokterPanel = new javax.swing.JPanel();
-        jScrollPane2 = new javax.swing.JScrollPane();
-        tblJadwalDokter = new javax.swing.JTable();
-        jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
-        cbDokterSearchByName = new javax.swing.JComboBox<>();
-        jLabel17 = new javax.swing.JLabel();
-        cbDokterSearchBydate = new javax.swing.JComboBox<>();
         HewanPanel = new javax.swing.JPanel();
         jScrollPane3 = new javax.swing.JScrollPane();
         tblListHewan = new javax.swing.JTable();
@@ -226,8 +218,8 @@ public class CustomerFrame extends javax.swing.JFrame {
         btnReservasi.setText("Reservasi");
         btnReservasi.addActionListener(this::btnReservasiActionPerformed);
 
-        btnJadwalDokter.setText("Jadwal Dokter");
-        btnJadwalDokter.addActionListener(this::btnJadwalDokterActionPerformed);
+        btnRiwayatKunjungan.setText("Riwayat Kunjungan");
+        btnRiwayatKunjungan.addActionListener(this::btnRiwayatKunjunganActionPerformed);
 
         btnLogout.setText("Logout");
         btnLogout.addActionListener(this::btnLogoutActionPerformed);
@@ -242,7 +234,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                     .addComponent(btnHome, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(btnHewan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(btnReservasi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(btnJadwalDokter, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnRiwayatKunjungan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(SidePanelLayout.createSequentialGroup()
                         .addComponent(btnLogout)
                         .addGap(0, 0, Short.MAX_VALUE)))
@@ -258,7 +250,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                 .addGap(18, 18, 18)
                 .addComponent(btnReservasi)
                 .addGap(18, 18, 18)
-                .addComponent(btnJadwalDokter)
+                .addComponent(btnRiwayatKunjungan)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 195, Short.MAX_VALUE)
                 .addComponent(btnLogout)
                 .addContainerGap())
@@ -311,7 +303,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                     .addGroup(HomePanelLayout.createSequentialGroup()
                         .addContainerGap()
                         .addGroup(HomePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 426, Short.MAX_VALUE)
                             .addGroup(HomePanelLayout.createSequentialGroup()
                                 .addComponent(jLabel16)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -339,76 +331,6 @@ public class CustomerFrame extends javax.swing.JFrame {
 
         ContentPanel.add(HomePanel, "home");
         HomePanel.getAccessibleContext().setAccessibleName("");
-
-        tblJadwalDokter.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
-            },
-            new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
-            }
-        ));
-        jScrollPane2.setViewportView(tblJadwalDokter);
-
-        jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
-        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel3.setText("Jadwal Dokter");
-        jLabel3.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-
-        jLabel4.setText("Search by date :");
-
-        cbDokterSearchByName.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-
-        jLabel17.setText("Search by name :");
-
-        cbDokterSearchBydate.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-
-        javax.swing.GroupLayout JadwalDokterPanelLayout = new javax.swing.GroupLayout(JadwalDokterPanel);
-        JadwalDokterPanel.setLayout(JadwalDokterPanelLayout);
-        JadwalDokterPanelLayout.setHorizontalGroup(
-            JadwalDokterPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(JadwalDokterPanelLayout.createSequentialGroup()
-                .addGroup(JadwalDokterPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(JadwalDokterPanelLayout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 452, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(JadwalDokterPanelLayout.createSequentialGroup()
-                        .addGap(150, 150, 150)
-                        .addComponent(jLabel3))
-                    .addGroup(JadwalDokterPanelLayout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jLabel17)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(cbDokterSearchByName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(JadwalDokterPanelLayout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jLabel4)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(cbDokterSearchBydate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        JadwalDokterPanelLayout.setVerticalGroup(
-            JadwalDokterPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, JadwalDokterPanelLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 41, Short.MAX_VALUE)
-                .addGap(84, 84, 84)
-                .addGroup(JadwalDokterPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel4)
-                    .addComponent(cbDokterSearchBydate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(JadwalDokterPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel17)
-                    .addComponent(cbDokterSearchByName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 201, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
-        );
-
-        ContentPanel.add(JadwalDokterPanel, "jadwaldokter");
 
         tblListHewan.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -460,7 +382,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                 .addGroup(HewanPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, HewanPanelLayout.createSequentialGroup()
                         .addContainerGap()
-                        .addComponent(jScrollPane3))
+                        .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 426, Short.MAX_VALUE))
                     .addGroup(HewanPanelLayout.createSequentialGroup()
                         .addGap(25, 25, 25)
                         .addGroup(HewanPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
@@ -574,7 +496,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                             .addComponent(jLabel15)
                             .addComponent(cbTime, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(cbDate, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
-                .addContainerGap(63, Short.MAX_VALUE))
+                .addContainerGap(37, Short.MAX_VALUE))
         );
         ReservasiPanelLayout.setVerticalGroup(
             ReservasiPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -711,10 +633,9 @@ public class CustomerFrame extends javax.swing.JFrame {
 
     }//GEN-LAST:event_btnCreateReservasiActionPerformed
 
-    private void btnJadwalDokterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnJadwalDokterActionPerformed
+    private void btnRiwayatKunjunganActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRiwayatKunjunganActionPerformed
         // TODO add your handling code here:
-        cardLayout.show(ContentPanel, "jadwaldokter");
-    }//GEN-LAST:event_btnJadwalDokterActionPerformed
+    }//GEN-LAST:event_btnRiwayatKunjunganActionPerformed
 
     private void btnHewanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHewanActionPerformed
         // TODO add your handling code here:
@@ -853,7 +774,6 @@ public class CustomerFrame extends javax.swing.JFrame {
     private javax.swing.JPanel ContentPanel;
     private javax.swing.JPanel HewanPanel;
     private javax.swing.JPanel HomePanel;
-    private javax.swing.JPanel JadwalDokterPanel;
     private javax.swing.JPanel ReservasiPanel;
     private javax.swing.JPanel SidePanel;
     private javax.swing.JButton btnAddHewan;
@@ -863,12 +783,10 @@ public class CustomerFrame extends javax.swing.JFrame {
     private javax.swing.JButton btnEditReservation;
     private javax.swing.JButton btnHewan;
     private javax.swing.JButton btnHome;
-    private javax.swing.JButton btnJadwalDokter;
     private javax.swing.JButton btnLogout;
     private javax.swing.JButton btnReservasi;
+    private javax.swing.JButton btnRiwayatKunjungan;
     private com.toedter.calendar.JDateChooser cbDate;
-    private javax.swing.JComboBox<String> cbDokterSearchByName;
-    private javax.swing.JComboBox<String> cbDokterSearchBydate;
     private javax.swing.JComboBox<Hewan> cbHewan;
     private javax.swing.JComboBox<Layanan> cbLayanan;
     private javax.swing.JComboBox<String> cbTime;
@@ -880,19 +798,14 @@ public class CustomerFrame extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
-    private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
-    private javax.swing.JTable tblJadwalDokter;
     private javax.swing.JTable tblListHewan;
     private javax.swing.JTable tblReservasi;
     private javax.swing.JTextField tfJenis;

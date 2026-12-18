@@ -31,10 +31,12 @@ public class RiwayatMedisPage extends javax.swing.JPanel {
     private Runnable onKembali = () -> { };
     private DetailPasien pasienAktif;
     private Consumer<DetailPasien> onMulaiPemeriksaan = pasien -> {};
-    private DefaultTableModel tableModel;
+    private final DefaultTableModel tableModel;
     
     /**
      * Creates new form RiwayatMedisPage
+     * @param controller
+     * @param petugas
      */
      public RiwayatMedisPage(PemeriksaanController controller, User petugas) {
         this.controller = controller;

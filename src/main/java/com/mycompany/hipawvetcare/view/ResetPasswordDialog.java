@@ -55,8 +55,6 @@ public class ResetPasswordDialog extends javax.swing.JDialog {
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel1.setText("Enter New Password");
 
-        tfNewPassword.setText("jPasswordField1");
-
         btnEnterNewPassword.setText("Enter");
         btnEnterNewPassword.addActionListener(this::btnEnterNewPasswordActionPerformed);
 

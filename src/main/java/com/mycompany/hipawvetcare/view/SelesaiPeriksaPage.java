@@ -32,6 +32,8 @@ public class SelesaiPeriksaPage extends javax.swing.JPanel {
 
     /**
      * Creates new form SelesaiPeriksaPage
+     * @param controller
+     * @param petugas
      */
     public SelesaiPeriksaPage(PemeriksaanController controller, User petugas) {
         this.controller = controller;
