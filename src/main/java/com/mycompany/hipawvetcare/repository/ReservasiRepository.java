@@ -4,10 +4,10 @@
  */
 package com.mycompany.hipawvetcare.repository;
 
-import com.mycompany.hipawvetcare.config.DatabaseConnection;
 import com.mycompany.hipawvetcare.model.Reservasi;
 import com.mycompany.hipawvetcare.model.StatusReservasi;
 import com.mycompany.hipawvetcare.model.ReservasiView;
+import com.mycompany.hipawvetcare.config.IConnectionProvider;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -24,13 +24,19 @@ import java.sql.ResultSet;
  */
 public class ReservasiRepository implements IReservasiRepository {
 
+    private final IConnectionProvider connectionProvider;
+
+    public ReservasiRepository(IConnectionProvider connectionProvider) {
+        this.connectionProvider = connectionProvider;
+    }
+
     @Override
     public boolean createReservasi(Reservasi reservasi) throws SQLException {
         String sql = "INSERT INTO reservasi(idUser, idHewan, idLayanan,"
                 + "tanggalReservasi, jamReservasi, statusReservasi, tanggalDibuat)"
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, reservasi.getIdUser());
             stmt.setInt(2, reservasi.getIdHewan());
@@ -52,7 +58,7 @@ public class ReservasiRepository implements IReservasiRepository {
 
         List<Reservasi> reservasiList = new ArrayList<>();
 
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, idUser);
 
             try (ResultSet rs = stmt.executeQuery();) {
@@ -91,7 +97,7 @@ public class ReservasiRepository implements IReservasiRepository {
 
         List<ReservasiView> reservasiList = new ArrayList<>();
 
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, idUser);
             stmt.setString(2, StatusReservasi.DIBATALKAN.name());
@@ -121,7 +127,7 @@ public class ReservasiRepository implements IReservasiRepository {
                 + "SET tanggalReservasi = ?, jamReservasi = ? "
                 + "WHERE idReservasi = ?";
 
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setDate(1, java.sql.Date.valueOf(tanggalBaru));
             stmt.setTime(2, java.sql.Time.valueOf(jamBaru));
@@ -137,9 +143,9 @@ public class ReservasiRepository implements IReservasiRepository {
     public boolean cancelReservation(int idReservasi) throws SQLException {
         String sql = "UPDATE reservasi "
                 + "SET statusReservasi = ? "
-                + "WHERE idReservasi = ?";
+                + "WHERE idReservasi = ? ";
 
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, StatusReservasi.DIBATALKAN.name());
             stmt.setInt(2, idReservasi);

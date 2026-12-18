@@ -26,7 +26,9 @@ import java.util.Optional;
  */
 public class RekamMedisRepository implements IRekamMedisRepository, IRiwayatMedisRepository {
 
-    /** Kode error MySQL untuk pelanggaran kunci UNIQUE. */
+    /**
+     * Kode error MySQL untuk pelanggaran kunci UNIQUE.
+     */
     private static final int KODE_DUPLIKAT = 1062;
 
     private static final String SELECT_KUNJUNGAN
@@ -48,8 +50,7 @@ public class RekamMedisRepository implements IRekamMedisRepository, IRiwayatMedi
     @Override
     public Optional<RekamMedis> findByIdReservasi(int idReservasi) throws SQLException {
         String sql = "SELECT * FROM rekam_medis WHERE idReservasi = ?";
-        try (Connection conn = db.getConnection();
-                PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = db.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, idReservasi);
             try (ResultSet rs = stmt.executeQuery()) {
                 return rs.next() ? Optional.of(mapRekamMedis(rs)) : Optional.empty();
@@ -60,8 +61,7 @@ public class RekamMedisRepository implements IRekamMedisRepository, IRiwayatMedi
     @Override
     public Optional<RekamMedis> findById(int idRekamMedis) throws SQLException {
         String sql = "SELECT * FROM rekam_medis WHERE idRekamMedis = ?";
-        try (Connection conn = db.getConnection();
-                PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = db.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, idRekamMedis);
             try (ResultSet rs = stmt.executeQuery()) {
                 return rs.next() ? Optional.of(mapRekamMedis(rs)) : Optional.empty();
@@ -73,8 +73,7 @@ public class RekamMedisRepository implements IRekamMedisRepository, IRiwayatMedi
     public boolean buatDraf(RekamMedis rekamMedis) throws SQLException {
         String sql = "INSERT INTO rekam_medis (idReservasi, idTenagaMedis, waktuMulai, statusRekam) "
                 + "VALUES (?, ?, ?, ?)";
-        try (Connection conn = db.getConnection();
-                PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = db.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, rekamMedis.getIdReservasi());
             stmt.setInt(2, rekamMedis.getIdTenagaMedis());
             stmt.setTimestamp(3, Timestamp.valueOf(rekamMedis.getWaktuMulai()));
@@ -93,8 +92,7 @@ public class RekamMedisRepository implements IRekamMedisRepository, IRiwayatMedi
         String sql = "UPDATE rekam_medis SET beratBadan = ?, hasilPemeriksaan = ?, "
                 + "diagnosis = ?, catatanTindakan = ? "
                 + "WHERE idRekamMedis = ? AND statusRekam = ?";
-        try (Connection conn = db.getConnection();
-                PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = db.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
             Double beratBadan = rekamMedis.getBeratBadan();
             if (beratBadan == null) {
                 stmt.setNull(1, Types.DECIMAL);
@@ -113,8 +111,7 @@ public class RekamMedisRepository implements IRekamMedisRepository, IRiwayatMedi
     @Override
     public List<RiwayatKunjungan> cariKunjungan(int idHewan) throws SQLException {
         List<RiwayatKunjungan> kunjungan = new ArrayList<>();
-        try (Connection conn = db.getConnection();
-                PreparedStatement stmt = conn.prepareStatement(SELECT_KUNJUNGAN)) {
+        try (Connection conn = db.getConnection(); PreparedStatement stmt = conn.prepareStatement(SELECT_KUNJUNGAN)) {
             stmt.setInt(1, idHewan);
             stmt.setString(2, StatusRekam.TERKUNCI.name());
             try (ResultSet rs = stmt.executeQuery()) {

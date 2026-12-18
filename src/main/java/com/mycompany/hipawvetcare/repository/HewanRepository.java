@@ -4,8 +4,9 @@
  */
 package com.mycompany.hipawvetcare.repository;
 
-import com.mycompany.hipawvetcare.config.DatabaseConnection;
 import com.mycompany.hipawvetcare.model.Hewan;
+import com.mycompany.hipawvetcare.config.IConnectionProvider;
+
 import java.util.List;
 import java.util.ArrayList;
 import java.sql.*;
@@ -16,11 +17,17 @@ import java.sql.*;
  */
 public class HewanRepository implements IHewanRepository {
 
+    private final IConnectionProvider connectionProvider;
+
+    public HewanRepository(IConnectionProvider connectionProvider) {
+        this.connectionProvider = connectionProvider;
+    }
+
     @Override
     public boolean addHewan(Hewan hewan) throws SQLException {
         String sql = "INSERT INTO animals (nama, jenis, ras, umur, idUser) VALUES (?, ?, ?, ?, ?)";
 
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, hewan.getNama());
             stmt.setString(2, hewan.getJenis());
@@ -40,7 +47,7 @@ public class HewanRepository implements IHewanRepository {
 
         List<Hewan> hewanList = new ArrayList<>();
 
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, idUser);
 

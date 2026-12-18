@@ -6,7 +6,7 @@ package com.mycompany.hipawvetcare.repository;
 
 import com.mycompany.hipawvetcare.model.User;
 import com.mycompany.hipawvetcare.model.Role;
-import com.mycompany.hipawvetcare.config.DatabaseConnection;
+import com.mycompany.hipawvetcare.config.IConnectionProvider;
 
 import java.sql.*;
 
@@ -16,10 +16,16 @@ import java.sql.*;
  */
 public class UserRepository implements IUserRepository {
 
+    private final IConnectionProvider connectionProvider;
+
+    public UserRepository(IConnectionProvider connectionProvider) {
+        this.connectionProvider = connectionProvider;
+    }
+
     @Override
     public boolean registerUser(User user) throws SQLException {
         String sql = "INSERT INTO users (nama, username, email, password, role) VALUES (?, ?, ?, ?, ?)";
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, user.getName());
             stmt.setString(2, user.getUsername());
@@ -37,7 +43,7 @@ public class UserRepository implements IUserRepository {
     public User findByUsername(String username) throws SQLException {
         String sql = "SELECT * FROM users WHERE username = ?";
 
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, username);
 
@@ -63,7 +69,7 @@ public class UserRepository implements IUserRepository {
     public User findByEmail(String email) throws SQLException {
         String sql = "SELECT * FROM users WHERE email = ?";
 
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, email);
 
@@ -91,7 +97,7 @@ public class UserRepository implements IUserRepository {
                 + "SET password = ? "
                 + "WHERE idUser = ? ";
 
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, password);
             stmt.setInt(2, idUser);

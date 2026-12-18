@@ -14,7 +14,7 @@ import java.sql.SQLException;
  */
 public class DatabaseConnection {
 
-    public static final String URL = "jdbc:mysql://localhost:3306/db_hipaw_vetcare";
+    public static final String URL = "jdbc:mysql://localhost:3306/db_klinik_hewan";
 
     public static final String USER = "root";
     public static final String PASS = "";

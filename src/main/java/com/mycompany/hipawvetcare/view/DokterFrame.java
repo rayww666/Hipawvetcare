@@ -11,14 +11,11 @@ import com.mycompany.hipawvetcare.model.User;
 import com.mycompany.hipawvetcare.model.DetailPasien;
 import com.mycompany.hipawvetcare.model.RekamMedis;
 
-
 /**
  *
  * @author syahrilfarhan
  */
 public class DokterFrame extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(DokterFrame.class.getName());
 
     /**
      * Creates new form DokterFrame
@@ -28,17 +25,22 @@ public class DokterFrame extends javax.swing.JFrame {
     private static final String KARTU_REKAM_MEDIS = "rekam-medis";
     private static final String KARTU_RESEP = "resep";
     private static final String KARTU_SELESAI = "selesai";
-    
-    private RiwayatMedisPage riwayatMedisPage;
+
+    private final RiwayatMedisPage riwayatMedisPage;
     private final AuthController authController;
     private final AgendaPage agendaPage;
-    private FormRekamMedisPage formRekamMedisPage;
+    private final FormRekamMedisPage formRekamMedisPage;
     private final FormResepPage formResepPage;
-    private SelesaiPeriksaPage selesaiPeriksaPage;
+    private final SelesaiPeriksaPage selesaiPeriksaPage;
+
+    private final DashboardFactory dashboardFactory;
 
     public DokterFrame(AuthController authController,
-            PemeriksaanController pemeriksaanController, User petugas) {
+            PemeriksaanController pemeriksaanController,
+            DashboardFactory dashboardFactory,
+            User petugas) {
         this.authController = authController;
+        this.dashboardFactory = dashboardFactory;
         initComponents();
 
         setTitle("Hi Paw VetCare - Pemeriksaan");
@@ -67,23 +69,23 @@ public class DokterFrame extends javax.swing.JFrame {
         formResepPage.setOnKembali(this::kembaliKeFormRekamMedis);
         selesaiPeriksaPage = new SelesaiPeriksaPage(pemeriksaanController, petugas);
         contentPanel.add(selesaiPeriksaPage, KARTU_SELESAI);
-        formResepPage.setOnSelesaiInput(this::tampilkanSelesaiPeriksa);   
-        selesaiPeriksaPage.setOnKembali(this::kembaliKeFormResep);        
+        formResepPage.setOnSelesaiInput(this::tampilkanSelesaiPeriksa);
+        selesaiPeriksaPage.setOnKembali(this::kembaliKeFormResep);
         selesaiPeriksaPage.setOnSelesai(this::tampilkanAgenda);
 
         tampilkanAgenda();
     }
-    
+
     private void tampilkanRiwayat(DetailPasien pasien) {
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, KARTU_RIWAYAT);
         riwayatMedisPage.bukaRiwayat(pasien);
     }
-    
+
     private void tampilkanFormRekamMedis(DetailPasien pasien) {
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, KARTU_REKAM_MEDIS);
         formRekamMedisPage.mulaiPeriksa(pasien);
     }
-    
+
     private void tampilkanFormResep(DetailPasien pasien, RekamMedis rekamMedis) {
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, KARTU_RESEP);
         formResepPage.bukaFormResep(rekamMedis.getIdRekamMedis(), pasien);
@@ -92,7 +94,7 @@ public class DokterFrame extends javax.swing.JFrame {
     private void kembaliKeFormRekamMedis() {
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, KARTU_REKAM_MEDIS);
     }
-    
+
     private void tampilkanSelesaiPeriksa(DetailPasien pasien) {
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, KARTU_SELESAI);
         selesaiPeriksaPage.bukaRingkasan(pasien);
@@ -174,9 +176,9 @@ public class DokterFrame extends javax.swing.JFrame {
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, KARTU_AGENDA);
         agendaPage.bukaMenuAgenda();
     }
-    
+
     private void logout() {
-        new LoginFrame(authController).setVisible(true);
+        new LoginFrame(authController, dashboardFactory).setVisible(true);
         dispose();
     }
 

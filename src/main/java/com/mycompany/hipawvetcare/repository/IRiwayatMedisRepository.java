@@ -15,7 +15,10 @@ import java.util.List;
 public interface IRiwayatMedisRepository {
 
     /**
-     * Kunjungan lama sebuah hewan (hanya rekam medis TERKUNCI), terbaru lebih dulu.
+     *
+     * @param idHewan
+     * @return 
+     * @throws java.sql.SQLException 
      */
     List<RiwayatKunjungan> cariKunjungan(int idHewan) throws SQLException;
 }

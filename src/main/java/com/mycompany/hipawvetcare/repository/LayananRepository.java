@@ -4,8 +4,9 @@
  */
 package com.mycompany.hipawvetcare.repository;
 
-import com.mycompany.hipawvetcare.config.DatabaseConnection;
 import com.mycompany.hipawvetcare.model.Layanan;
+import com.mycompany.hipawvetcare.config.IConnectionProvider;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 
@@ -20,11 +21,17 @@ import java.sql.ResultSet;
  */
 public class LayananRepository implements ILayananRepository {
 
+    private final IConnectionProvider connectionProvider;
+
+    public LayananRepository(IConnectionProvider connectionProvider) {
+        this.connectionProvider = connectionProvider;
+    }
+
     @Override
     public boolean addLayanan(Layanan layanan) throws SQLException {
         String sql = "INSERT INTO layanan (namaLayanan, harga) VALUES (?, ?)";
 
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, layanan.getNamaLayanan());
             stmt.setBigDecimal(2, layanan.getHarga());
@@ -41,7 +48,7 @@ public class LayananRepository implements ILayananRepository {
 
         List<Layanan> layananList = new ArrayList<>();
 
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql); ResultSet rs = stmt.executeQuery()) {
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql); ResultSet rs = stmt.executeQuery()) {
 
             while (rs.next()) {
                 Layanan layanan = new Layanan(
@@ -61,7 +68,7 @@ public class LayananRepository implements ILayananRepository {
     public Layanan findByNamaLayanan(String namaLayanan) throws SQLException {
         String sql = "SELECT * FROM layanan WHERE namaLayanan = ?";
 
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, namaLayanan);
 

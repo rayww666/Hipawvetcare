@@ -6,6 +6,7 @@ package com.mycompany.hipawvetcare.view;
 
 import com.mycompany.hipawvetcare.controller.AuthController;
 import com.mycompany.hipawvetcare.model.User;
+
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import java.sql.SQLException;
@@ -17,14 +18,16 @@ import java.sql.SQLException;
 public class LoginFrame extends javax.swing.JFrame {
 
     private final AuthController authController;
+    private final DashboardFactory dashboardFactory;
 
     /**
      * Creates new form LoginFrame
      *
      * @param authController
      */
-    public LoginFrame(AuthController authController) {
+    public LoginFrame(AuthController authController, DashboardFactory dashboardFactory) {
         this.authController = authController;
+        this.dashboardFactory = dashboardFactory;
         initComponents();
         setLocationRelativeTo(null);
 
@@ -185,7 +188,7 @@ public class LoginFrame extends javax.swing.JFrame {
                         JOptionPane.INFORMATION_MESSAGE
                 );
 
-                JFrame dashboard = DashboardFactory.createDashboard(
+                JFrame dashboard = dashboardFactory.createDashboard(
                         user,
                         authController,
                         this
