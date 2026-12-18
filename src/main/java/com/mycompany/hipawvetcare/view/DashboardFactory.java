@@ -62,6 +62,10 @@ public class DashboardFactory {
                 );
             }
 
+            case ADMINISTRATION -> {
+                return AdministrasiDashboardFactory.createDashboard(user, authController, login);
+            }
+
             default ->
                 throw new IllegalArgumentException(
                         "Unsupported role: " + user.getRole()
