@@ -25,7 +25,9 @@ public interface IReservasiService {
     List<ReservasiView> getReservasiViewByUserId(int idUser) throws SQLException;
 
     boolean rescheduleReservasi(int idReservasi, LocalDate tanggalBaru, LocalTime jamBaru) throws SQLException;
-    
+
     boolean cancelReservation(int idReservasi) throws SQLException;
+
+    List<LocalTime> getBookedTimesByDate(LocalDate tanggalReservasi, int idReservasi) throws SQLException;
 
 }

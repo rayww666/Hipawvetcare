@@ -30,6 +30,15 @@ public class ReservasiService implements IReservasiService {
     @Override
     public boolean createReservasi(int idUser, int idHewan, int idLayanan, LocalDate tanggalReservasi, LocalTime jamReservasi) throws SQLException {
 
+        List<LocalTime> bookedTimes
+                = reservasiRepository.getBookedTimesByDate(
+                        tanggalReservasi, 0
+                );
+
+        if (bookedTimes.contains(jamReservasi)) {
+            return false;
+        }
+
         Reservasi reservasi = new Reservasi(
                 0,
                 idUser,
@@ -55,12 +64,27 @@ public class ReservasiService implements IReservasiService {
 
     @Override
     public boolean rescheduleReservasi(int idReservasi, LocalDate tanggalBaru, LocalTime jamBaru) throws SQLException {
+
+        List<LocalTime> bookedTimes
+                = reservasiRepository.getBookedTimesByDate(
+                        tanggalBaru, idReservasi
+                );
+
+        if (bookedTimes.contains(jamBaru)) {
+            return false;
+        }
         return reservasiRepository.rescheduleReservasi(idReservasi, tanggalBaru, jamBaru);
     }
-    
+
     @Override
     public boolean cancelReservation(int idReservasi) throws SQLException {
+
         return reservasiRepository.cancelReservation(idReservasi);
+    }
+
+    @Override
+    public List<LocalTime> getBookedTimesByDate(LocalDate tanggalReservasi, int idReservasi) throws SQLException {
+        return reservasiRepository.getBookedTimesByDate(tanggalReservasi, idReservasi);
     }
 
 }
