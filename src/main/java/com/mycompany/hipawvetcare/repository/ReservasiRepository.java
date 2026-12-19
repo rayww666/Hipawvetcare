@@ -14,6 +14,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.ArrayList;
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.ResultSet;
@@ -154,5 +155,33 @@ public class ReservasiRepository implements IReservasiRepository {
 
             return rowsUpdated > 0;
         }
+    }
+
+    @Override
+    public List<LocalTime> getBookedTimesByDate(LocalDate tanggalReservasi, int idReservasi) throws SQLException {
+        String sql = "SELECT jamReservasi FROM reservasi "
+                + "WHERE tanggalReservasi = ? "
+                + "AND statusReservasi <> 'DIBATALKAN' "
+                + "AND idReservasi <> ? ";
+
+        List<LocalTime> bookedTimes = new ArrayList<>();
+
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setDate(1, Date.valueOf(tanggalReservasi));
+            stmt.setInt(2, idReservasi);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+
+                while (rs.next()) {
+                    LocalTime bookedTime = rs.getTime("jamReservasi").toLocalTime();
+
+                    bookedTimes.add(bookedTime);
+                }
+            }
+        }
+
+        return bookedTimes;
+
     }
 }

@@ -50,4 +50,9 @@ public class ReservasiController {
     public boolean cancelReservation(int idReservasi) throws SQLException {
         return reservasiService.cancelReservation(idReservasi);
     }
+
+    public List<LocalTime> getBookedTimesByDate(LocalDate tanggalReservasi, int idReservasi) throws SQLException {
+        return reservasiService.getBookedTimesByDate(tanggalReservasi, idReservasi);
+    }
+
 }

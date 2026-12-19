@@ -59,10 +59,22 @@ public class CustomerFrame extends javax.swing.JFrame {
 
         initComponents();
 
+        cbDate.addPropertyChangeListener("date", evt -> {
+            if (cbDate.getDate() != null) {
+                LocalDate selectedDate = cbDate.getDate()
+                        .toInstant()
+                        .atZone(ZoneId.systemDefault())
+                        .toLocalDate();
+
+                loadTimeOptions(selectedDate);
+            } else {
+                cbTime.removeAllItems();
+            }
+        });
+
         cardLayout = (CardLayout) ContentPanel.getLayout();
         cardLayout.show(ContentPanel, "home");
 
-        loadTimeOptions();
         loadHewanTable();
         loadHewanComboBox();
         loadLayananComboBox();
@@ -71,10 +83,28 @@ public class CustomerFrame extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }
 
-    private void loadTimeOptions() {
-        for (int hour = 0; hour < 24; hour++) {
-            cbTime.addItem(String.format("%02d:00", hour));
-            cbTime.addItem(String.format("%02d:30", hour));
+    private void loadTimeOptions(LocalDate selectedDate) {
+        cbTime.removeAllItems();
+
+        try {
+            List<LocalTime> bookedTimes
+                    = reservasiController.getBookedTimesByDate(selectedDate, 0);
+
+            for (int hour = 0; hour < 24; hour++) {
+                LocalTime time00 = LocalTime.of(hour, 0);
+                LocalTime time30 = LocalTime.of(hour, 30);
+
+                if (!bookedTimes.contains(time00)) {
+                    cbTime.addItem(String.format("%02d:00", hour));
+                }
+
+                if (!bookedTimes.contains(time30)) {
+                    cbTime.addItem(String.format("%02d:30", hour));
+                }
+            }
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
         }
     }
 
@@ -536,10 +566,6 @@ public class CustomerFrame extends javax.swing.JFrame {
     private void btnReservasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReservasiActionPerformed
         // TODO add your handling code here:
         cardLayout.show(ContentPanel, "reservasi");
-        cbHewan.setSelectedIndex(-1);
-        cbLayanan.setSelectedIndex(-1);
-        cbTime.setSelectedIndex(-1);
-        cbDate.setDate(null);
     }//GEN-LAST:event_btnReservasiActionPerformed
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
@@ -760,7 +786,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                 selectedReservasi,
                 reservasiController
         );
-        
+
         rescheduleDialog.setVisible(true);
 
         loadReservasiTable();

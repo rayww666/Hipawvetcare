@@ -67,8 +67,7 @@ public class InvoiceRepository implements IInvoiceRepository {
         List<Invoice> daftar = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection()) {
             ensureTableExists(conn);
-            try (PreparedStatement stmt = conn.prepareStatement(sql);
-                    ResultSet rs = stmt.executeQuery()) {
+            try (PreparedStatement stmt = conn.prepareStatement(sql); ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     int idInvoice = rs.getInt("idInvoice");
                     int subtotalLayanan;
@@ -117,8 +116,7 @@ public class InvoiceRepository implements IInvoiceRepository {
                 + "WHERE rm.idReservasi = ? "
                 + "ORDER BY ir.idItemResep ASC";
         List<String> rincian = new ArrayList<>();
-        try (Connection conn = DatabaseConnection.getConnection();
-                PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, idReservasi);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {

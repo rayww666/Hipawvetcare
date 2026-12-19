@@ -27,7 +27,6 @@ public class AdministrasiFrame extends JFrame {
     private static final String CARD_INVOICE = "invoice";
     private static final String CARD_PESAN = "pesan";
 
-    private final AuthController authController;
     private final LoginFrame loginFrame;
     private final CardLayout cardLayout;
     private final JPanel contentPanel;
@@ -42,7 +41,6 @@ public class AdministrasiFrame extends JFrame {
             AdministrasiController controller,
             User staff,
             LoginFrame loginFrame) {
-        this.authController = authController;
         this.loginFrame = loginFrame;
 
         setTitle("Hi Paw VetCare - Staf Administrasi");
@@ -148,11 +146,7 @@ public class AdministrasiFrame extends JFrame {
     }
 
     private void logout() {
-        if (loginFrame != null) {
-            loginFrame.setVisible(true);
-        } else {
-            new LoginFrame(authController).setVisible(true);
-        }
+        loginFrame.setVisible(true);
         dispose();
     }
 }
