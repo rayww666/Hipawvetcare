@@ -59,6 +59,8 @@ public class CustomerFrame extends javax.swing.JFrame {
 
         initComponents();
 
+        cbDate.setMinSelectableDate(new Date());
+
         cbDate.addPropertyChangeListener("date", evt -> {
             if (cbDate.getDate() != null) {
                 LocalDate selectedDate = cbDate.getDate()
@@ -646,6 +648,15 @@ public class CustomerFrame extends javax.swing.JFrame {
                 cbDate.setDate(null);
 
                 loadReservasiTable();
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "This time slot is already booked. Please select another time.",
+                        "Reservation Failed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+
+                loadTimeOptions(tanggalReservasi);
             }
 
         } catch (SQLException e) {
