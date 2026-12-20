@@ -59,9 +59,6 @@ public class Main {
             IAdminBarangRepository adminBarangRepository
                     = new AdminBarangRepository();
 
-            IAdminPesanRepository adminPesanRepository
-                    = new AdminPesanRepository();
-
             // Medical Examination
             IAntreanRepository antreanRepository
                     = new AntreanRepository(connectionProvider);
@@ -103,9 +100,6 @@ public class Main {
 
             IAdminBarangService adminBarangService
                     = new AdminBarangService(adminBarangRepository);
-
-            IAdminPesanService adminPesanService
-                    = new AdminPesanService(adminPesanRepository);
 
             // Medical Examination
             IIntegrationClient integrationClient
@@ -168,8 +162,7 @@ public class Main {
                     = new AdministrasiController(
                             adminReservasiService,
                             adminBarangService,
-                            invoiceService,
-                            adminPesanService
+                            invoiceService
                     );
 
             // =====================================

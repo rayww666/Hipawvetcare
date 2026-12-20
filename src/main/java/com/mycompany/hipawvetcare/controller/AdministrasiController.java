@@ -3,15 +3,12 @@ package com.mycompany.hipawvetcare.controller;
 import com.mycompany.hipawvetcare.model.Barang;
 import com.mycompany.hipawvetcare.model.Invoice;
 import com.mycompany.hipawvetcare.model.KategoriBarang;
-import com.mycompany.hipawvetcare.model.Percakapan;
-import com.mycompany.hipawvetcare.model.Pesan;
 import com.mycompany.hipawvetcare.model.ReservasiAdminView;
 import com.mycompany.hipawvetcare.model.Role;
 import com.mycompany.hipawvetcare.model.StatusPembayaran;
 import com.mycompany.hipawvetcare.model.StatusReservasi;
 import com.mycompany.hipawvetcare.model.User;
 import com.mycompany.hipawvetcare.service.IAdminBarangService;
-import com.mycompany.hipawvetcare.service.IAdminPesanService;
 import com.mycompany.hipawvetcare.service.IAdminReservasiService;
 import com.mycompany.hipawvetcare.service.IInvoiceService;
 import java.sql.SQLException;
@@ -28,17 +25,14 @@ public class AdministrasiController {
     private final IAdminReservasiService reservasiService;
     private final IAdminBarangService barangService;
     private final IInvoiceService invoiceService;
-    private final IAdminPesanService pesanService;
 
     public AdministrasiController(
             IAdminReservasiService reservasiService,
             IAdminBarangService barangService,
-            IInvoiceService invoiceService,
-            IAdminPesanService pesanService) {
+            IInvoiceService invoiceService) {
         this.reservasiService = reservasiService;
         this.barangService = barangService;
         this.invoiceService = invoiceService;
-        this.pesanService = pesanService;
     }
 
     public List<ReservasiAdminView> getReservasi(User staff, LocalDate tanggal, StatusReservasi status, String keyword) throws SQLException {
@@ -94,36 +88,6 @@ public class AdministrasiController {
     public boolean ubahStatusPembayaran(User staff, Invoice invoice, StatusPembayaran statusBaru) throws SQLException {
         pastikanStafAdministrasi(staff);
         return invoiceService.ubahStatusPembayaran(invoice, statusBaru);
-    }
-
-    public List<User> getDaftarPelanggan(User staff) throws SQLException {
-        pastikanStafAdministrasi(staff);
-        return pesanService.getDaftarPelanggan();
-    }
-
-    public List<Percakapan> getAllPercakapan(User staff) throws SQLException {
-        pastikanStafAdministrasi(staff);
-        return pesanService.getAllPercakapan();
-    }
-
-    public boolean createPercakapan(User staff, int idPelanggan) throws SQLException {
-        pastikanStafAdministrasi(staff);
-        return pesanService.createPercakapan(idPelanggan);
-    }
-
-    public List<Pesan> getPesanByPercakapan(User staff, int idPercakapan) throws SQLException {
-        pastikanStafAdministrasi(staff);
-        return pesanService.getPesanByPercakapan(idPercakapan);
-    }
-
-    public boolean kirimBalasan(User staff, Percakapan percakapan, String isiPesan) throws SQLException {
-        pastikanStafAdministrasi(staff);
-        return pesanService.kirimBalasan(percakapan, staff, isiPesan);
-    }
-
-    public boolean tutupPercakapan(User staff, int idPercakapan) throws SQLException {
-        pastikanStafAdministrasi(staff);
-        return pesanService.tutupPercakapan(idPercakapan);
     }
 
     private void pastikanStafAdministrasi(User staff) {
