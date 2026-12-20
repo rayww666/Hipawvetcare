@@ -45,6 +45,7 @@ public class CustomerFrame extends javax.swing.JFrame {
      * @param hewanController
      * @param layananController
      * @param reservasiController
+     * @param invoiceService
      * @param user
      * @param logout
      */
@@ -118,7 +119,8 @@ public class CustomerFrame extends javax.swing.JFrame {
 
     private void loadHewanTable() {
         try {
-            List<Hewan> hewanList = hewanController.getHewanByUserId(currentUser.getIdUser());
+            List<Hewan> hewanList
+                    = hewanController.getHewanByUserId(currentUser.getIdUser());
 
             DefaultTableModel model
                     = (DefaultTableModel) tblListHewan.getModel();
@@ -127,12 +129,18 @@ public class CustomerFrame extends javax.swing.JFrame {
 
             for (Hewan hewan : hewanList) {
                 model.addRow(new Object[]{
+                    hewan.getIdHewan(),
                     hewan.getNama(),
                     hewan.getJenis(),
                     hewan.getRas(),
                     hewan.getUmur()
                 });
             }
+
+            // Hide the ID column from the user
+            tblListHewan.getColumnModel().getColumn(0).setMinWidth(0);
+            tblListHewan.getColumnModel().getColumn(0).setMaxWidth(0);
+            tblListHewan.getColumnModel().getColumn(0).setWidth(0);
 
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this, e.getMessage());
@@ -451,7 +459,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                 {null, null, null, null}
             },
             new String [] {
-                "Nama", "Jenis", "Ras", "Umur"
+                "ID", "Nama", "Jenis", "Ras", "Umur"
             }
         ));
         tblListHewan.getTableHeader().setReorderingAllowed(false);
@@ -482,6 +490,7 @@ public class CustomerFrame extends javax.swing.JFrame {
         tfSearchHewan.addActionListener(this::tfSearchHewanActionPerformed);
 
         btnDeleteHewan.setText("Delete");
+        btnDeleteHewan.addActionListener(this::btnDeleteHewanActionPerformed);
 
         javax.swing.GroupLayout HewanPanelLayout = new javax.swing.GroupLayout(HewanPanel);
         HewanPanel.setLayout(HewanPanelLayout);
@@ -892,6 +901,82 @@ public class CustomerFrame extends javax.swing.JFrame {
     private void cbTimeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cbTimeActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_cbTimeActionPerformed
+
+    private void btnDeleteHewanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteHewanActionPerformed
+        // TODO add your handling code here:
+        int selectedRow = tblListHewan.getSelectedRow();
+
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Select an animal first.",
+                    "No Selection",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int modelRow = tblListHewan.convertRowIndexToModel(selectedRow);
+
+        int idHewan = (int) tblListHewan.getModel().getValueAt(modelRow, 0);
+        String namaHewan = (String) tblListHewan.getModel().getValueAt(modelRow, 1);
+
+        int confirmation = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to delete " + namaHewan + "?",
+                "Confirm Delete",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            boolean success = hewanController.deleteHewan(
+                    idHewan,
+                    currentUser.getIdUser()
+            );
+
+            if (success) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Animal successfully deleted!",
+                        "Success",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
+                loadHewanTable();
+                loadHewanComboBox();
+
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Animal not found or you don't have permission to delete it.",
+                        "Delete Failed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+            }
+
+        } catch (IllegalStateException e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    e.getMessage(),
+                    "Cannot Delete Animal",
+                    JOptionPane.WARNING_MESSAGE
+            );
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Database error: " + e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+
+
+    }//GEN-LAST:event_btnDeleteHewanActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel ContentPanel;

@@ -7,13 +7,18 @@ package com.mycompany.hipawvetcare.repository;
 import com.mycompany.hipawvetcare.model.Hewan;
 import java.util.List;
 import java.sql.SQLException;
+
 /**
  *
  * @author Ray Wishnu
  */
 public interface IHewanRepository {
-    
+
     boolean addHewan(Hewan hewan) throws SQLException;
-    
+
     List<Hewan> getHewanByUserId(int idUser) throws SQLException;
+
+    boolean deleteHewan(int idHewan, int idUser) throws SQLException;
+    
+    boolean hasReservations(int idHewan) throws SQLException;
 }

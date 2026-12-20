@@ -69,4 +69,45 @@ public class HewanRepository implements IHewanRepository {
 
         return hewanList;
     }
+
+    @Override
+    public boolean deleteHewan(int idHewan, int idUser) throws SQLException {
+
+        String sql = "DELETE FROM animals WHERE idHewan = ? AND idUser = ?";
+
+        try (
+                Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, idHewan);
+            stmt.setInt(2, idUser);
+
+            int rowsDeleted = stmt.executeUpdate();
+
+            return rowsDeleted > 0;
+        }
+    }
+
+    @Override
+    public boolean hasReservations(int idHewan) throws SQLException {
+        String sql = """
+        SELECT EXISTS (
+            SELECT 1
+            FROM reservasi
+            WHERE idHewan = ?
+        )
+        """;
+
+        try (
+                Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, idHewan);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getBoolean(1);
+                }
+            }
+        }
+
+        return false;
+    }
 }

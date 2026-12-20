@@ -40,4 +40,15 @@ public class HewanService implements IHewanService {
     public List<Hewan> getHewanByUserId(int idUser) throws SQLException {
         return hewanRepository.getHewanByUserId(idUser);
     }
+
+    @Override
+    public boolean deleteHewan(int idHewan, int idUser) throws SQLException {
+        if (hewanRepository.hasReservations(idHewan)) {
+            throw new IllegalStateException(
+                    "Cannot delete an animal that has reservation history."
+            );
+        }
+
+        return hewanRepository.deleteHewan(idHewan, idUser);
+    }
 }
