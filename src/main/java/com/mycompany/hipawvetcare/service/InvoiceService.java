@@ -49,4 +49,23 @@ public class InvoiceService implements IInvoiceService {
         }
         return invoiceRepository.updateStatusPembayaran(invoice, statusBaru);
     }
+
+    @Override
+    public List<Invoice> getInvoiceByCustomerId(int idUser, StatusPembayaran statusFilter) throws SQLException {
+        List<Invoice> semua = invoiceRepository.getInvoiceByCustomerId(idUser);
+
+        if (statusFilter == null) {
+            return semua;
+        }
+
+        List<Invoice> hasil = new ArrayList<>();
+
+        for (Invoice invoice : semua) {
+            if (invoice.getStatusPembayaran() == statusFilter) {
+                hasil.add(invoice);
+            }
+        }
+
+        return hasil;
+    }
 }

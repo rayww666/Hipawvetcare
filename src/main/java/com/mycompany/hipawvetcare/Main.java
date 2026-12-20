@@ -4,41 +4,17 @@
  */
 package com.mycompany.hipawvetcare;
 
-import com.mycompany.hipawvetcare.config.IConnectionProvider;
-import com.mycompany.hipawvetcare.config.DefaultConnectionProvider;
-
 import com.mycompany.hipawvetcare.repository.*;
 import com.mycompany.hipawvetcare.service.*;
 import com.mycompany.hipawvetcare.controller.*;
 
-import java.time.Clock;
+import com.mycompany.hipawvetcare.config.DefaultConnectionProvider;
+import com.mycompany.hipawvetcare.config.IConnectionProvider;
 
-import com.mycompany.hipawvetcare.repository.IAntreanRepository;
-import com.mycompany.hipawvetcare.repository.AntreanRepository;
-import com.mycompany.hipawvetcare.repository.IBarangRepository;
-import com.mycompany.hipawvetcare.repository.BarangRepository;
-import com.mycompany.hipawvetcare.repository.IResepRepository;
-import com.mycompany.hipawvetcare.repository.ResepRepository;
-import com.mycompany.hipawvetcare.repository.IPenyelesaianRepository;
-import com.mycompany.hipawvetcare.repository.PenyelesaianRepository;
-import com.mycompany.hipawvetcare.repository.RekamMedisRepository;
-
-import com.mycompany.hipawvetcare.service.IIntegrationClient;
-import com.mycompany.hipawvetcare.service.IntegrationClient;
-import com.mycompany.hipawvetcare.service.IAgendaAntreanService;
-import com.mycompany.hipawvetcare.service.AgendaAntreanService;
-import com.mycompany.hipawvetcare.service.IRiwayatMedisService;
-import com.mycompany.hipawvetcare.service.RiwayatMedisService;
-import com.mycompany.hipawvetcare.service.IRekamMedisService;
-import com.mycompany.hipawvetcare.service.RekamMedisService;
-import com.mycompany.hipawvetcare.service.IResepService;
-import com.mycompany.hipawvetcare.service.ResepService;
-
-import com.mycompany.hipawvetcare.controller.PemeriksaanController;
 import com.mycompany.hipawvetcare.view.DashboardFactory;
-
 import com.mycompany.hipawvetcare.view.LoginFrame;
 
+import java.time.Clock;
 import javax.swing.SwingUtilities;
 
 /**
@@ -51,11 +27,16 @@ public class Main {
 
         SwingUtilities.invokeLater(() -> {
 
-            // Authentication dependencies
+            // =====================================
+            // DATABASE CONNECTION
+            // =====================================
             IConnectionProvider connectionProvider
                     = new DefaultConnectionProvider();
 
-            // Repositories
+            // =====================================
+            // REPOSITORIES
+            // =====================================
+            // Authentication & Customer
             IUserRepository userRepository
                     = new UserRepository(connectionProvider);
 
@@ -68,33 +49,20 @@ public class Main {
             IReservasiRepository reservasiRepository
                     = new ReservasiRepository(connectionProvider);
 
-            // Services
-            IAuthService authService
-                    = new AuthService(userRepository);
+            IInvoiceRepository invoiceRepository
+                    = new InvoiceRepository(connectionProvider);
 
-            IHewanService hewanService
-                    = new HewanService(hewanRepository);
+            // Administration
+            IAdminReservasiRepository adminReservasiRepository
+                    = new AdminReservasiRepository();
 
-            ILayananService layananService
-                    = new LayananService(layananRepository);
+            IAdminBarangRepository adminBarangRepository
+                    = new AdminBarangRepository();
 
-            IReservasiService reservasiService
-                    = new ReservasiService(reservasiRepository);
+            IAdminPesanRepository adminPesanRepository
+                    = new AdminPesanRepository();
 
-            // Controllers
-            AuthController authController
-                    = new AuthController(authService);
-
-            HewanController hewanController
-                    = new HewanController(hewanService);
-
-            LayananController layananController
-                    = new LayananController(layananService);
-
-            ReservasiController reservasiController
-                    = new ReservasiController(reservasiService);
-
-            // Examination repositories
+            // Medical Examination
             IAntreanRepository antreanRepository
                     = new AntreanRepository(connectionProvider);
 
@@ -110,14 +78,44 @@ public class Main {
             IPenyelesaianRepository penyelesaianRepository
                     = new PenyelesaianRepository(connectionProvider);
 
-            // Integration client
-            IIntegrationClient integrationClient
-                    = new IntegrationClient(antreanRepository, barangRepository);
+            // =====================================
+            // SERVICES
+            // =====================================
+            // Authentication & Customer
+            IAuthService authService
+                    = new AuthService(userRepository);
 
-            // Clock
+            IHewanService hewanService
+                    = new HewanService(hewanRepository);
+
+            ILayananService layananService
+                    = new LayananService(layananRepository);
+
+            IReservasiService reservasiService
+                    = new ReservasiService(reservasiRepository);
+
+            IInvoiceService invoiceService
+                    = new InvoiceService(invoiceRepository);
+
+            // Administration
+            IAdminReservasiService adminReservasiService
+                    = new AdminReservasiService(adminReservasiRepository);
+
+            IAdminBarangService adminBarangService
+                    = new AdminBarangService(adminBarangRepository);
+
+            IAdminPesanService adminPesanService
+                    = new AdminPesanService(adminPesanRepository);
+
+            // Medical Examination
+            IIntegrationClient integrationClient
+                    = new IntegrationClient(
+                            antreanRepository,
+                            barangRepository
+                    );
+
             Clock clock = Clock.systemDefaultZone();
 
-            // Examination services
             IAgendaAntreanService agendaAntreanService
                     = new AgendaAntreanService(
                             integrationClient,
@@ -142,7 +140,21 @@ public class Main {
                             integrationClient
                     );
 
-            // Examination controller
+            // =====================================
+            // CONTROLLERS
+            // =====================================
+            AuthController authController
+                    = new AuthController(authService);
+
+            HewanController hewanController
+                    = new HewanController(hewanService);
+
+            LayananController layananController
+                    = new LayananController(layananService);
+
+            ReservasiController reservasiController
+                    = new ReservasiController(reservasiService);
+
             PemeriksaanController pemeriksaanController
                     = new PemeriksaanController(
                             integrationClient,
@@ -152,17 +164,35 @@ public class Main {
                             resepService
                     );
 
-            // Dashboard Factory
+            AdministrasiController administrasiController
+                    = new AdministrasiController(
+                            adminReservasiService,
+                            adminBarangService,
+                            invoiceService,
+                            adminPesanService
+                    );
+
+            // =====================================
+            // DASHBOARD FACTORY
+            // =====================================
             DashboardFactory dashboardFactory
                     = new DashboardFactory(
                             hewanController,
                             layananController,
                             reservasiController,
-                            pemeriksaanController
+                            invoiceService,
+                            pemeriksaanController,
+                            administrasiController
                     );
 
+            // =====================================
+            // LOGIN FRAME
+            // =====================================
             LoginFrame loginFrame
-                    = new LoginFrame(authController, dashboardFactory);
+                    = new LoginFrame(
+                            authController,
+                            dashboardFactory
+                    );
 
             loginFrame.setLocationRelativeTo(null);
             loginFrame.setVisible(true);

@@ -16,4 +16,6 @@ public interface IInvoiceRepository {
     List<String> getRincianObat(int idReservasi) throws SQLException;
 
     boolean updateStatusPembayaran(Invoice invoice, StatusPembayaran statusBaru) throws SQLException;
+    
+    List<Invoice> getInvoiceByCustomerId(int idUser) throws SQLException;
 }

@@ -7,6 +7,8 @@ package com.mycompany.hipawvetcare.view;
 import com.mycompany.hipawvetcare.controller.HewanController;
 import com.mycompany.hipawvetcare.controller.LayananController;
 import com.mycompany.hipawvetcare.controller.ReservasiController;
+import com.mycompany.hipawvetcare.service.IInvoiceService;
+import com.mycompany.hipawvetcare.model.Invoice;
 import com.mycompany.hipawvetcare.model.Layanan;
 import com.mycompany.hipawvetcare.model.User;
 import com.mycompany.hipawvetcare.model.Hewan;
@@ -30,9 +32,11 @@ public class CustomerFrame extends javax.swing.JFrame {
     private final HewanController hewanController;
     private final LayananController layananController;
     private final ReservasiController reservasiController;
+    private final IInvoiceService invoiceService;
     private final CardLayout cardLayout;
     private final User currentUser;
     private List<ReservasiView> reservasiList;
+    private List<Invoice> invoiceList;
     private final LoginFrame logout;
 
     /**
@@ -48,12 +52,14 @@ public class CustomerFrame extends javax.swing.JFrame {
             HewanController hewanController,
             LayananController layananController,
             ReservasiController reservasiController,
+            IInvoiceService invoiceService,
             User user,
             LoginFrame logout) {
 
         this.hewanController = hewanController;
         this.layananController = layananController;
         this.reservasiController = reservasiController;
+        this.invoiceService = invoiceService;
         this.currentUser = user;
         this.logout = logout;
 
@@ -155,6 +161,33 @@ public class CustomerFrame extends javax.swing.JFrame {
         }
     }
 
+    private void loadInvoiceTable() {
+        try {
+            invoiceList = invoiceService.getInvoiceByCustomerId(
+                    currentUser.getIdUser(),
+                    null
+            );
+
+            DefaultTableModel model
+                    = (DefaultTableModel) tblInvoice.getModel();
+
+            model.setRowCount(0);
+
+            for (Invoice invoice : invoiceList) {
+                model.addRow(new Object[]{
+                    invoice.getTanggalInvoice(),
+                    invoice.getSubtotalLayanan(),
+                    invoice.getSubtotalObat(),
+                    invoice.getTotalTagihan(),
+                    invoice.getStatusPembayaran()
+                });
+            }
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }
+
     private void loadHewanComboBox() {
         cbHewan.removeAllItems();
 
@@ -199,9 +232,13 @@ public class CustomerFrame extends javax.swing.JFrame {
         btnHome = new javax.swing.JButton();
         btnHewan = new javax.swing.JButton();
         btnReservasi = new javax.swing.JButton();
-        btnRiwayatKunjungan = new javax.swing.JButton();
+        btnRiwayatInvoice = new javax.swing.JButton();
         btnLogout = new javax.swing.JButton();
         ContentPanel = new javax.swing.JPanel();
+        RiwayatInvoicePanel = new javax.swing.JPanel();
+        jLabel3 = new javax.swing.JLabel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        tblInvoice = new javax.swing.JTable();
         HomePanel = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -226,6 +263,7 @@ public class CustomerFrame extends javax.swing.JFrame {
         btnClearHewan = new javax.swing.JButton();
         jLabel10 = new javax.swing.JLabel();
         tfSearchHewan = new javax.swing.JTextField();
+        btnDeleteHewan = new javax.swing.JButton();
         ReservasiPanel = new javax.swing.JPanel();
         cbHewan = new javax.swing.JComboBox<>();
         cbLayanan = new javax.swing.JComboBox<>();
@@ -250,8 +288,8 @@ public class CustomerFrame extends javax.swing.JFrame {
         btnReservasi.setText("Reservasi");
         btnReservasi.addActionListener(this::btnReservasiActionPerformed);
 
-        btnRiwayatKunjungan.setText("Riwayat Kunjungan");
-        btnRiwayatKunjungan.addActionListener(this::btnRiwayatKunjunganActionPerformed);
+        btnRiwayatInvoice.setText("Riwayat Invoice");
+        btnRiwayatInvoice.addActionListener(this::btnRiwayatInvoiceActionPerformed);
 
         btnLogout.setText("Logout");
         btnLogout.addActionListener(this::btnLogoutActionPerformed);
@@ -266,7 +304,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                     .addComponent(btnHome, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(btnHewan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(btnReservasi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(btnRiwayatKunjungan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnRiwayatInvoice, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(SidePanelLayout.createSequentialGroup()
                         .addComponent(btnLogout)
                         .addGap(0, 0, Short.MAX_VALUE)))
@@ -282,8 +320,8 @@ public class CustomerFrame extends javax.swing.JFrame {
                 .addGap(18, 18, 18)
                 .addComponent(btnReservasi)
                 .addGap(18, 18, 18)
-                .addComponent(btnRiwayatKunjungan)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 195, Short.MAX_VALUE)
+                .addComponent(btnRiwayatInvoice)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 161, Short.MAX_VALUE)
                 .addComponent(btnLogout)
                 .addContainerGap())
         );
@@ -291,6 +329,47 @@ public class CustomerFrame extends javax.swing.JFrame {
         getContentPane().add(SidePanel, java.awt.BorderLayout.LINE_START);
 
         ContentPanel.setLayout(new java.awt.CardLayout());
+
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel3.setText("Riwayat Invoice");
+
+        tblInvoice.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
+            },
+            new String [] {
+                "Tanggal", "Biaya Layanan", "Biaya Obat", "Total", "Status"
+            }
+        ));
+        jScrollPane2.setViewportView(tblInvoice);
+
+        javax.swing.GroupLayout RiwayatInvoicePanelLayout = new javax.swing.GroupLayout(RiwayatInvoicePanel);
+        RiwayatInvoicePanel.setLayout(RiwayatInvoicePanelLayout);
+        RiwayatInvoicePanelLayout.setHorizontalGroup(
+            RiwayatInvoicePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(RiwayatInvoicePanelLayout.createSequentialGroup()
+                .addGap(140, 140, 140)
+                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(140, 140, 140))
+            .addGroup(RiwayatInvoicePanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        RiwayatInvoicePanelLayout.setVerticalGroup(
+            RiwayatInvoicePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(RiwayatInvoicePanelLayout.createSequentialGroup()
+                .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 152, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(176, Short.MAX_VALUE))
+        );
+
+        ContentPanel.add(RiwayatInvoicePanel, "card5");
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -335,7 +414,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                     .addGroup(HomePanelLayout.createSequentialGroup()
                         .addContainerGap()
                         .addGroup(HomePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 426, Short.MAX_VALUE)
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING)
                             .addGroup(HomePanelLayout.createSequentialGroup()
                                 .addComponent(jLabel16)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -349,7 +428,7 @@ public class CustomerFrame extends javax.swing.JFrame {
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, HomePanelLayout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jLabel1)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 128, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 94, Short.MAX_VALUE)
                 .addGroup(HomePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel16)
                     .addComponent(tfSearchReservasi, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -402,6 +481,8 @@ public class CustomerFrame extends javax.swing.JFrame {
 
         tfSearchHewan.addActionListener(this::tfSearchHewanActionPerformed);
 
+        btnDeleteHewan.setText("Delete");
+
         javax.swing.GroupLayout HewanPanelLayout = new javax.swing.GroupLayout(HewanPanel);
         HewanPanel.setLayout(HewanPanelLayout);
         HewanPanelLayout.setHorizontalGroup(
@@ -414,7 +495,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                 .addGroup(HewanPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, HewanPanelLayout.createSequentialGroup()
                         .addContainerGap()
-                        .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 426, Short.MAX_VALUE))
+                        .addComponent(jScrollPane3))
                     .addGroup(HewanPanelLayout.createSequentialGroup()
                         .addGap(25, 25, 25)
                         .addGroup(HewanPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
@@ -430,11 +511,12 @@ public class CustomerFrame extends javax.swing.JFrame {
                             .addComponent(tfUmur, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 111, Short.MAX_VALUE)
                             .addComponent(tfRas, javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(tfJenis, javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(tfNamaHewan, javax.swing.GroupLayout.Alignment.LEADING))
-                        .addGap(0, 0, Short.MAX_VALUE))
+                            .addComponent(tfNamaHewan, javax.swing.GroupLayout.Alignment.LEADING)))
                     .addGroup(HewanPanelLayout.createSequentialGroup()
                         .addGap(53, 53, 53)
                         .addComponent(btnAddHewan)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnDeleteHewan)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnClearHewan)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -465,13 +547,15 @@ public class CustomerFrame extends javax.swing.JFrame {
                     .addComponent(jLabel9))
                 .addGap(18, 18, 18)
                 .addGroup(HewanPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(btnAddHewan)
                     .addGroup(HewanPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(btnClearHewan)
+                        .addComponent(btnAddHewan)
+                        .addComponent(btnDeleteHewan)
+                        .addComponent(btnClearHewan))
+                    .addGroup(HewanPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(jLabel10)
                         .addComponent(tfSearchHewan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 179, Short.MAX_VALUE)
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 145, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -528,14 +612,14 @@ public class CustomerFrame extends javax.swing.JFrame {
                             .addComponent(jLabel15)
                             .addComponent(cbTime, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(cbDate, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
-                .addContainerGap(37, Short.MAX_VALUE))
+                .addContainerGap(63, Short.MAX_VALUE))
         );
         ReservasiPanelLayout.setVerticalGroup(
             ReservasiPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(ReservasiPanelLayout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jLabel12)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 40, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jLabel13)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(cbHewan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -670,9 +754,11 @@ public class CustomerFrame extends javax.swing.JFrame {
 
     }//GEN-LAST:event_btnCreateReservasiActionPerformed
 
-    private void btnRiwayatKunjunganActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRiwayatKunjunganActionPerformed
+    private void btnRiwayatInvoiceActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRiwayatInvoiceActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_btnRiwayatKunjunganActionPerformed
+        cardLayout.show(ContentPanel, "card5");
+        loadInvoiceTable();
+    }//GEN-LAST:event_btnRiwayatInvoiceActionPerformed
 
     private void btnHewanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHewanActionPerformed
         // TODO add your handling code here:
@@ -812,17 +898,19 @@ public class CustomerFrame extends javax.swing.JFrame {
     private javax.swing.JPanel HewanPanel;
     private javax.swing.JPanel HomePanel;
     private javax.swing.JPanel ReservasiPanel;
+    private javax.swing.JPanel RiwayatInvoicePanel;
     private javax.swing.JPanel SidePanel;
     private javax.swing.JButton btnAddHewan;
     private javax.swing.JButton btnClearHewan;
     private javax.swing.JButton btnClearReservasi;
     private javax.swing.JButton btnCreateReservasi;
+    private javax.swing.JButton btnDeleteHewan;
     private javax.swing.JButton btnEditReservation;
     private javax.swing.JButton btnHewan;
     private javax.swing.JButton btnHome;
     private javax.swing.JButton btnLogout;
     private javax.swing.JButton btnReservasi;
-    private javax.swing.JButton btnRiwayatKunjungan;
+    private javax.swing.JButton btnRiwayatInvoice;
     private com.toedter.calendar.JDateChooser cbDate;
     private javax.swing.JComboBox<Hewan> cbHewan;
     private javax.swing.JComboBox<Layanan> cbLayanan;
@@ -836,13 +924,16 @@ public class CustomerFrame extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JTable tblInvoice;
     private javax.swing.JTable tblListHewan;
     private javax.swing.JTable tblReservasi;
     private javax.swing.JTextField tfJenis;

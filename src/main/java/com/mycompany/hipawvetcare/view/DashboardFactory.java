@@ -10,6 +10,8 @@ import com.mycompany.hipawvetcare.controller.HewanController;
 import com.mycompany.hipawvetcare.controller.LayananController;
 import com.mycompany.hipawvetcare.controller.PemeriksaanController;
 import com.mycompany.hipawvetcare.controller.ReservasiController;
+import com.mycompany.hipawvetcare.controller.AdministrasiController;
+import com.mycompany.hipawvetcare.service.IInvoiceService;
 
 import javax.swing.JFrame;
 
@@ -22,18 +24,24 @@ public class DashboardFactory {
     private final HewanController hewanController;
     private final LayananController layananController;
     private final ReservasiController reservasiController;
+    private final IInvoiceService invoiceService;
     private final PemeriksaanController pemeriksaanController;
+    private final AdministrasiController administrasiController;
 
     public DashboardFactory(
             HewanController hewanController,
             LayananController layananController,
             ReservasiController reservasiController,
-            PemeriksaanController pemeriksaanController) {
+            IInvoiceService invoiceService,
+            PemeriksaanController pemeriksaanController,
+            AdministrasiController administrasiController) {
 
         this.hewanController = hewanController;
         this.layananController = layananController;
         this.reservasiController = reservasiController;
+        this.invoiceService = invoiceService;
         this.pemeriksaanController = pemeriksaanController;
+        this.administrasiController = administrasiController;
     }
 
     public JFrame createDashboard(
@@ -48,6 +56,7 @@ public class DashboardFactory {
                         hewanController,
                         layananController,
                         reservasiController,
+                        invoiceService,
                         user,
                         login
                 );
@@ -63,7 +72,12 @@ public class DashboardFactory {
             }
 
             case ADMINISTRATION -> {
-                return AdministrasiDashboardFactory.createDashboard(user, authController, login);
+                return AdministrasiDashboardFactory.createDashboard(
+                        user,
+                        authController,
+                        administrasiController,
+                        login
+                );
             }
 
             default ->
