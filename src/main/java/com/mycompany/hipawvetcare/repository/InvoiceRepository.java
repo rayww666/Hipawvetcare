@@ -1,6 +1,6 @@
 package com.mycompany.hipawvetcare.repository;
 
-import com.mycompany.hipawvetcare.config.DatabaseConnection;
+import com.mycompany.hipawvetcare.config.IConnectionProvider;
 import com.mycompany.hipawvetcare.model.Invoice;
 import com.mycompany.hipawvetcare.model.StatusPembayaran;
 import java.math.BigDecimal;
@@ -20,6 +20,12 @@ import java.util.List;
  * @author LEGION
  */
 public class InvoiceRepository implements IInvoiceRepository {
+
+    private final IConnectionProvider connectionProvider;
+
+    public InvoiceRepository(IConnectionProvider connectionProvider) {
+        this.connectionProvider = connectionProvider;
+    }
 
     private void ensureTableExists(Connection conn) throws SQLException {
         String sql = "CREATE TABLE IF NOT EXISTS invoice ("
@@ -65,7 +71,7 @@ public class InvoiceRepository implements IInvoiceRepository {
                 + "ORDER BY tanggalInvoice DESC, r.idReservasi DESC";
 
         List<Invoice> daftar = new ArrayList<>();
-        try (Connection conn = DatabaseConnection.getConnection()) {
+        try (Connection conn = connectionProvider.getConnection()) {
             ensureTableExists(conn);
             try (PreparedStatement stmt = conn.prepareStatement(sql); ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
@@ -116,7 +122,7 @@ public class InvoiceRepository implements IInvoiceRepository {
                 + "WHERE rm.idReservasi = ? "
                 + "ORDER BY ir.idItemResep ASC";
         List<String> rincian = new ArrayList<>();
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, idReservasi);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
@@ -144,7 +150,7 @@ public class InvoiceRepository implements IInvoiceRepository {
                 + "subtotalObat = VALUES(subtotalObat), "
                 + "totalTagihan = VALUES(totalTagihan), "
                 + "statusPembayaran = VALUES(statusPembayaran)";
-        try (Connection conn = DatabaseConnection.getConnection()) {
+        try (Connection conn = connectionProvider.getConnection()) {
             ensureTableExists(conn);
             try (PreparedStatement stmt = conn.prepareStatement(sql)) {
                 stmt.setInt(1, invoice.getIdReservasi());
@@ -161,5 +167,71 @@ public class InvoiceRepository implements IInvoiceRepository {
                 return stmt.executeUpdate() > 0;
             }
         }
+    }
+
+    @Override
+    public List<Invoice> getInvoiceByCustomerId(int idUser) throws SQLException {
+        String sql = "SELECT COALESCE(inv.idInvoice, 0) AS idInvoice, r.idReservasi, "
+                + "COALESCE(rm.idRekamMedis, 0) AS idRekamMedis, "
+                + "u.nama AS namaPelanggan, h.nama AS namaHewan, l.namaLayanan, "
+                + "COALESCE(inv.tanggalInvoice, r.tanggalReservasi) AS tanggalInvoice, "
+                + "l.harga AS hargaLayanan, "
+                + "COALESCE(SUM(ir.jumlah * b.hargaSatuan), 0) AS hitungObat, "
+                + "inv.subtotalLayanan, inv.subtotalObat, inv.totalTagihan, "
+                + "COALESCE(inv.statusPembayaran, 'BELUM_LUNAS') AS statusPembayaran, "
+                + "COALESCE(rm.diagnosis, '-') AS diagnosis "
+                + "FROM reservasi r "
+                + "JOIN users u ON u.idUser = r.idUser "
+                + "JOIN animals h ON h.idHewan = r.idHewan "
+                + "JOIN layanan l ON l.idLayanan = r.idLayanan "
+                + "LEFT JOIN rekam_medis rm ON rm.idReservasi = r.idReservasi "
+                + "LEFT JOIN resep rs ON rs.idRekamMedis = rm.idRekamMedis "
+                + "LEFT JOIN item_resep ir ON ir.idResep = rs.idResep "
+                + "LEFT JOIN barang b ON b.idBarang = ir.idBarang "
+                + "JOIN invoice inv ON inv.idReservasi = r.idReservasi "
+                + "WHERE r.idUser = ? "
+                + "GROUP BY r.idReservasi, inv.idInvoice, rm.idRekamMedis, u.nama, h.nama, "
+                + "l.namaLayanan, inv.tanggalInvoice, r.tanggalReservasi, l.harga, "
+                + "inv.subtotalLayanan, inv.subtotalObat, inv.totalTagihan, "
+                + "inv.statusPembayaran, rm.diagnosis "
+                + "ORDER BY tanggalInvoice DESC, r.idReservasi DESC";
+
+        List<Invoice> daftar = new ArrayList<>();
+
+        try (Connection conn = connectionProvider.getConnection()) {
+            ensureTableExists(conn);
+
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setInt(1, idUser);
+
+                try (ResultSet rs = stmt.executeQuery()) {
+                    while (rs.next()) {
+                        Date tgl = rs.getDate("tanggalInvoice");
+                        LocalDate tanggalInvoice = tgl == null
+                                ? LocalDate.now()
+                                : tgl.toLocalDate();
+
+                        daftar.add(new Invoice(
+                                rs.getInt("idInvoice"),
+                                rs.getInt("idReservasi"),
+                                rs.getInt("idRekamMedis"),
+                                rs.getString("namaPelanggan"),
+                                rs.getString("namaHewan"),
+                                rs.getString("namaLayanan"),
+                                tanggalInvoice,
+                                rs.getInt("subtotalLayanan"),
+                                rs.getInt("subtotalObat"),
+                                rs.getInt("totalTagihan"),
+                                StatusPembayaran.valueOf(
+                                        rs.getString("statusPembayaran")
+                                ),
+                                rs.getString("diagnosis")
+                        ));
+                    }
+                }
+            }
+        }
+
+        return daftar;
     }
 }
