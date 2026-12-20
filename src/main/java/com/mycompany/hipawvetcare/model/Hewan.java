@@ -18,6 +18,9 @@ public class Hewan {
     private final int idUser;
 
     public Hewan(int idHewan, String nama, String jenis, String ras, int umur, int idUser) {
+
+        validateUmur(umur);
+
         this.idHewan = idHewan;
         this.nama = nama;
         this.jenis = jenis;
@@ -65,9 +68,15 @@ public class Hewan {
     public int getIdUser() {
         return idUser;
     }
-    
+
+    private void validateUmur(int umur) {
+        if (umur < 1) {
+            throw new IllegalArgumentException("Umur must be at least 1.");
+        }
+    }
+
     @Override
-    public String toString(){
+    public String toString() {
         return nama;
     }
 }
