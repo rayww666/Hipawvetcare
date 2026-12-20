@@ -89,17 +89,30 @@ public class HewanRepository implements IHewanRepository {
 
     @Override
     public boolean hasReservations(int idHewan) throws SQLException {
-        String sql = """
-        SELECT EXISTS (
-            SELECT 1
-            FROM reservasi
-            WHERE idHewan = ?
-        )
-        """;
+        String sql = "SELECT EXISTS (SELECT 1 FROM reservasi WHERE idHewan = ?)";
 
         try (
                 Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, idHewan);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getBoolean(1);
+                }
+            }
+        }
+
+        return false;
+    }
+
+    @Override
+    public boolean findHewan(String nama, int idUser) throws SQLException {
+        String sql = "SELECT EXISTS (SELECT 1 FROM animals WHERE nama = ? AND idUser = ?)";
+
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, nama);
+            stmt.setInt(2, idUser);
 
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {

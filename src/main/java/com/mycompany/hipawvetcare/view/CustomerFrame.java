@@ -377,7 +377,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                 .addContainerGap(176, Short.MAX_VALUE))
         );
 
-        ContentPanel.add(RiwayatInvoicePanel, "card5");
+        ContentPanel.add(RiwayatInvoicePanel, "RiwayatInvoice");
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -765,7 +765,7 @@ public class CustomerFrame extends javax.swing.JFrame {
 
     private void btnRiwayatInvoiceActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRiwayatInvoiceActionPerformed
         // TODO add your handling code here:
-        cardLayout.show(ContentPanel, "card5");
+        cardLayout.show(ContentPanel, "RiwayatInvoice");
         loadInvoiceTable();
     }//GEN-LAST:event_btnRiwayatInvoiceActionPerformed
 
@@ -804,6 +804,17 @@ public class CustomerFrame extends javax.swing.JFrame {
         try {
             int umur = Integer.parseInt(umurText);
 
+            if (umur < 1) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Umur must be at least 1 year!",
+                        "Failed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+
+                return;
+            }
+
             boolean succes = hewanController.addHewan(
                     namaHewan,
                     jenis,
@@ -827,6 +838,13 @@ public class CustomerFrame extends javax.swing.JFrame {
 
                 loadHewanTable();
                 loadHewanComboBox();
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Hewan already exist!",
+                        "Failed adding pet",
+                        JOptionPane.WARNING_MESSAGE
+                );
             }
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(

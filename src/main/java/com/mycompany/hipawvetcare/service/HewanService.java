@@ -24,6 +24,10 @@ public class HewanService implements IHewanService {
     @Override
     public boolean addHewan(String nama, String jenis, String ras, int umur, int idUser) throws SQLException {
 
+        if (hewanRepository.findHewan(nama, idUser)) {
+            return false;
+        }
+
         Hewan hewan = new Hewan(
                 0,
                 nama,

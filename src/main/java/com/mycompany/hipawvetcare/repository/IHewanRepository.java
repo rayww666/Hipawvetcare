@@ -19,6 +19,8 @@ public interface IHewanRepository {
     List<Hewan> getHewanByUserId(int idUser) throws SQLException;
 
     boolean deleteHewan(int idHewan, int idUser) throws SQLException;
-    
+
     boolean hasReservations(int idHewan) throws SQLException;
+
+    boolean findHewan(String nama, int idUser) throws SQLException;
 }
