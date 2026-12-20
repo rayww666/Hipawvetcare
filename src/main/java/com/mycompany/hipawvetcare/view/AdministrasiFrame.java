@@ -25,7 +25,6 @@ public class AdministrasiFrame extends JFrame {
     private static final String CARD_RESERVASI = "reservasi";
     private static final String CARD_OBAT = "obat";
     private static final String CARD_INVOICE = "invoice";
-    private static final String CARD_PESAN = "pesan";
 
     private final AuthController authController;
     private final LoginFrame loginFrame;
@@ -35,7 +34,6 @@ public class AdministrasiFrame extends JFrame {
     private final AdminReservasiPanel reservasiPanel;
     private final AdminObatPanel obatPanel;
     private final AdminInvoicePanel invoicePanel;
-    private final AdminPesanPanel pesanPanel;
 
     public AdministrasiFrame(
             AuthController authController,
@@ -83,18 +81,14 @@ public class AdministrasiFrame extends JFrame {
         gbc.gridy = 4;
         sidePanel.add(btnInvoice, gbc);
 
-        JButton btnPesan = new JButton("Pesan Pelanggan");
-        gbc.gridy = 5;
-        sidePanel.add(btnPesan, gbc);
-
         JPanel spacer = new JPanel();
-        gbc.gridy = 6;
+        gbc.gridy = 5;
         gbc.weighty = 1.0;
         gbc.fill = GridBagConstraints.BOTH;
         sidePanel.add(spacer, gbc);
 
         JButton btnLogout = new JButton("Logout");
-        gbc.gridy = 7;
+        gbc.gridy = 6;
         gbc.weighty = 0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(0, 0, 0, 0);
@@ -108,19 +102,16 @@ public class AdministrasiFrame extends JFrame {
         reservasiPanel = new AdminReservasiPanel(controller, staff);
         obatPanel = new AdminObatPanel(controller, staff);
         invoicePanel = new AdminInvoicePanel(controller, staff);
-        pesanPanel = new AdminPesanPanel(controller, staff);
 
         contentPanel.add(reservasiPanel, CARD_RESERVASI);
         contentPanel.add(obatPanel, CARD_OBAT);
         contentPanel.add(invoicePanel, CARD_INVOICE);
-        contentPanel.add(pesanPanel, CARD_PESAN);
 
         add(contentPanel, BorderLayout.CENTER);
 
         btnReservasi.addActionListener(e -> tampilkanReservasi());
         btnObat.addActionListener(e -> tampilkanObat());
         btnInvoice.addActionListener(e -> tampilkanInvoice());
-        btnPesan.addActionListener(e -> tampilkanPesan());
         btnLogout.addActionListener(e -> logout());
 
         tampilkanReservasi();
@@ -140,11 +131,6 @@ public class AdministrasiFrame extends JFrame {
     private void tampilkanInvoice() {
         cardLayout.show(contentPanel, CARD_INVOICE);
         invoicePanel.muatData();
-    }
-
-    private void tampilkanPesan() {
-        cardLayout.show(contentPanel, CARD_PESAN);
-        pesanPanel.muatData();
     }
 
     private void logout() {
