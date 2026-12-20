@@ -65,6 +65,8 @@ public class CustomerFrame extends javax.swing.JFrame {
         this.logout = logout;
 
         initComponents();
+        
+        tblListHewan.setDefaultEditor(Object.class, null);
 
         cbDate.setMinSelectableDate(new Date());
 
@@ -286,6 +288,7 @@ public class CustomerFrame extends javax.swing.JFrame {
         cbDate = new com.toedter.calendar.JDateChooser();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        getContentPane().setLayout(new java.awt.GridBagLayout());
 
         btnHome.setText("Home");
         btnHome.addActionListener(this::btnHomeActionPerformed);
@@ -334,7 +337,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                 .addContainerGap())
         );
 
-        getContentPane().add(SidePanel, java.awt.BorderLayout.LINE_START);
+        getContentPane().add(SidePanel, new java.awt.GridBagConstraints());
 
         ContentPanel.setLayout(new java.awt.CardLayout());
 
@@ -352,7 +355,15 @@ public class CustomerFrame extends javax.swing.JFrame {
             new String [] {
                 "Tanggal", "Biaya Layanan", "Biaya Obat", "Total", "Status"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane2.setViewportView(tblInvoice);
 
         javax.swing.GroupLayout RiwayatInvoicePanelLayout = new javax.swing.GroupLayout(RiwayatInvoicePanel);
@@ -393,7 +404,15 @@ public class CustomerFrame extends javax.swing.JFrame {
             new String [] {
                 "Nama", "Tanggal", "Waktu", "Layanan"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane1.setViewportView(tblReservasi);
 
         jLabel2.setText("Search :");
@@ -653,7 +672,7 @@ public class CustomerFrame extends javax.swing.JFrame {
 
         ContentPanel.add(ReservasiPanel, "reservasi");
 
-        getContentPane().add(ContentPanel, java.awt.BorderLayout.CENTER);
+        getContentPane().add(ContentPanel, new java.awt.GridBagConstraints());
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
