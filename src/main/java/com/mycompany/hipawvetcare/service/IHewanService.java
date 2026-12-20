@@ -17,4 +17,6 @@ public interface IHewanService {
     boolean addHewan(String nama, String jenis, String ras, int umur, int idUser) throws SQLException;
 
     List<Hewan> getHewanByUserId(int idUser) throws SQLException;
+    
+    boolean deleteHewan(int idHewan, int idUser) throws SQLException;
 }

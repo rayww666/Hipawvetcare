@@ -35,4 +35,8 @@ public class HewanController {
     public List<Hewan> getHewanByUserId(int idUser) throws SQLException {
         return hewanService.getHewanByUserId(idUser);
     }
+    
+    public boolean deleteHewan(int idHewan, int idUser) throws SQLException{
+        return hewanService.deleteHewan(idHewan, idUser);
+    }
 }
