@@ -8,6 +8,7 @@ import com.mycompany.hipawvetcare.model.Role;
 import com.mycompany.hipawvetcare.repository.IUserRepository;
 import com.mycompany.hipawvetcare.model.User;
 import java.sql.SQLException;
+import java.util.List;
 
 /**
  *
@@ -66,5 +67,54 @@ public class AuthService implements IAuthService {
     public boolean resetPassword(int idUser, String password) throws SQLException {
 
         return userRepository.resetPassword(idUser, password);
+
+    }
+
+    @Override
+    public boolean createUserByAdmin(
+            User currentUser,
+            String name,
+            String username,
+            String email,
+            String password,
+            Role role
+    ) throws SQLException {
+
+        if (currentUser == null || currentUser.getRole() != Role.ADMIN) {
+            throw new SecurityException("Hanya admin yang dapat membuat akun.");
+        }
+
+        name = name == null ? null : name.trim();
+        username = username == null ? null : username.trim();
+        email = email == null ? null : email.trim();
+
+        if (name == null || name.isBlank()
+                || username == null || username.isBlank()
+                || email == null || email.isBlank()
+                || password == null || password.isBlank()
+                || role == null) {
+            throw new IllegalArgumentException("Semua data akun wajib diisi.");
+        }
+
+        if (userRepository.findByUsername(username) != null
+                || userRepository.findByEmail(email) != null) {
+            return false;
+        }
+
+        User newUser = new User(
+                0,
+                name,
+                username,
+                email,
+                password,
+                role
+        );
+
+        return userRepository.registerUser(newUser);
+    }
+
+    @Override
+    public List<User> findAllUsers() throws SQLException {
+        return userRepository.findAll();
     }
 }

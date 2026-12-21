@@ -6,6 +6,7 @@ package com.mycompany.hipawvetcare.repository;
 
 import com.mycompany.hipawvetcare.model.User;
 import java.sql.SQLException;
+import java.util.List;
 
 /**
  *
@@ -20,4 +21,6 @@ public interface IUserRepository {
     User findByEmail(String email) throws SQLException;
 
     boolean resetPassword(int idUser, String password) throws SQLException;
+    
+    public List<User> findAll() throws SQLException;
 }

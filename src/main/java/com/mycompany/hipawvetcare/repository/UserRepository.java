@@ -7,6 +7,8 @@ package com.mycompany.hipawvetcare.repository;
 import com.mycompany.hipawvetcare.model.User;
 import com.mycompany.hipawvetcare.model.Role;
 import com.mycompany.hipawvetcare.config.IConnectionProvider;
+import java.util.ArrayList;
+import java.util.List;
 
 import java.sql.*;
 
@@ -106,5 +108,30 @@ public class UserRepository implements IUserRepository {
 
             return rowsUpdated > 0;
         }
+
+    }
+
+    @Override
+    public List<User> findAll() throws SQLException {
+        String sql = "SELECT idUser, nama, username, email, role "
+                + "FROM users ORDER BY idUser";
+
+        List<User> users = new ArrayList<>();
+
+        try (Connection conn = connectionProvider.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql); ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+                users.add(new User(
+                        rs.getInt("idUser"),
+                        rs.getString("nama"),
+                        rs.getString("username"),
+                        rs.getString("email"),
+                        "", // Password tidak diambil untuk tampilan tabel
+                        Role.valueOf(rs.getString("role"))
+                ));
+            }
+        }
+
+        return users;
     }
 }
