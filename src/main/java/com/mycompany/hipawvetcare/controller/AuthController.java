@@ -8,6 +8,8 @@ import com.mycompany.hipawvetcare.service.IAuthService;
 import com.mycompany.hipawvetcare.model.User;
 
 import java.sql.SQLException;
+import com.mycompany.hipawvetcare.model.Role;
+import java.util.List;
 
 /**
  *
@@ -37,8 +39,30 @@ public class AuthController {
     public User findByEmail(String email) throws SQLException {
         return authService.findByEmail(email);
     }
-    
+
     public boolean resetPassword(int idUser, String password) throws SQLException {
         return authService.resetPassword(idUser, password);
+    }
+
+    public boolean createUserByAdmin(
+            User currentUser,
+            String name,
+            String username,
+            String email,
+            String password,
+            Role role
+    ) throws SQLException {
+        return authService.createUserByAdmin(
+                currentUser,
+                name,
+                username,
+                email,
+                password,
+                role
+        );
+    }
+        
+    public List<User> findAllUsers() throws SQLException {
+        return authService.findAllUsers();
     }
 }

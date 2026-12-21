@@ -79,7 +79,9 @@ public class DashboardFactory {
                         login
                 );
             }
-
+            case ADMIN -> {
+                return new SuperAdminFrame(authController, user);
+            }
             default ->
                 throw new IllegalArgumentException(
                         "Unsupported role: " + user.getRole()
